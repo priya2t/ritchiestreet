@@ -1,0 +1,208 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FaVolumeUp, FaVolumeMute } from 'react-icons/fa';
+import Layout from '../api/Layout';
+import { getServicePaymentInfo } from '../api/ServiceNetwork';
+import TechnologyPuzzle from './TechnologyPuzzle';
+import DestinationCards from './DestinationCards';
+import './WelcomePage.css';
+
+const DEST_KEY = 'rs_welcome_dest';
+const PUZZLE_KEY = 'rs_puzzle_done';
+
+const tagline = 'SHOP. REPAIR. CONNECT.';
+
+// Tiny WebAudio chime — no audio asset needed.
+const playSuccessSound = () => {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.12 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.4);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.45);
+    });
+    setTimeout(() => ctx.close(), 1200);
+  } catch (e) { /* audio unavailable */ }
+};
+
+const Confetti = () => (
+  <div className="wp-confetti" aria-hidden="true">
+    {Array.from({ length: 18 }, (_, i) => (
+      <span
+        key={i}
+        className="wp-confetti-piece"
+        style={{
+          left: `${(i * 53) % 100}%`,
+          animationDelay: `${(i % 9) * 0.12}s`,
+          background: i % 3 === 0 ? '#f97316' : i % 3 === 1 ? '#fb923c' : '#38bdf8',
+        }}
+      />
+    ))}
+  </div>
+);
+
+const WelcomePage = () => {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [stage, setStage] = useState(() =>
+    sessionStorage.getItem(PUZZLE_KEY) ? 'cards' : 'intro'
+  );
+  const [remember, setRemember] = useState(false);
+  const [subscriptionAmount, setSubscriptionAmount] = useState(null);
+  const [muted, setMuted] = useState(false);
+  const [restartSignal, setRestartSignal] = useState(0);
+  const mutedRef = useRef(false);
+
+  // Returning visitors who opted to remember a destination skip everything.
+  useEffect(() => {
+    if (params.get('welcome')) return;
+    const dest = localStorage.getItem(DEST_KEY);
+    if (dest) navigate(dest, { replace: true });
+  }, [navigate, params]);
+
+  useEffect(() => {
+    getServicePaymentInfo()
+      .then((data) => {
+        if (data && data.success && data.subscription_amount != null) {
+          setSubscriptionAmount(data.subscription_amount);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handlePuzzleComplete = () => {
+    sessionStorage.setItem(PUZZLE_KEY, '1');
+    if (!mutedRef.current) playSuccessSound();
+    setStage('done');
+  };
+
+  const handleExplore = () => setStage('cards');
+  const handleSkip = () => {
+    sessionStorage.setItem(PUZZLE_KEY, '1');
+    setStage('cards');
+  };
+
+  const handleRestart = () => {
+    sessionStorage.removeItem(PUZZLE_KEY);
+    setRestartSignal((s) => s + 1);
+    setStage('puzzle');
+  };
+
+  const handleGo = (dest) => {
+    if (remember) localStorage.setItem(DEST_KEY, dest);
+    navigate(dest);
+  };
+
+  const toggleMute = () => {
+    setMuted((m) => {
+      mutedRef.current = !m;
+      return !m;
+    });
+  };
+
+  return (
+    <Layout
+      title="Ritchie Street – Shop. Repair. Connect."
+      description="Shop laptops, desktops and electronics, book local repair services, or join the RitchieStreet service engineer network. Everything technology, one destination."
+    >
+      <div className="wp-page">
+        {/* ---------- INTRO ---------- */}
+        {stage === 'intro' && (
+          <div className="wp-hero">
+            <div className="wp-logo-glow">
+              <img src="/images/logo.webp" alt="Ritchie Street" className="wp-logo" />
+            </div>
+            <h1 className="wp-tagline" aria-label={tagline}>
+              {tagline.split('').map((ch, i) => (
+                <span key={i} className="wp-tagline-letter" style={{ animationDelay: `${0.15 + i * 0.045}s` }}>
+                  {ch === ' ' ? '\u00A0' : ch}
+                </span>
+              ))}
+            </h1>
+            <p className="wp-tagline-sub">WELCOME TO RITCHIESTREET!</p>
+            <p className="wp-tagline-sub wp-tagline-sub--small">
+              Before exploring, solve this little technology puzzle!
+            </p>
+            <div className="wp-intro-actions">
+              <button type="button" className="wp-btn wp-btn--primary wp-btn--lg" onClick={() => setStage('puzzle')}>
+                START PUZZLE
+              </button>
+              <button type="button" className="wp-btn wp-btn--ghost" onClick={handleSkip}>
+                SKIP PUZZLE
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ---------- PUZZLE ---------- */}
+        {stage === 'puzzle' && (
+          <div className="wp-stage">
+            <h2 className="wp-stage-title">TECHNOLOGY PUZZLE</h2>
+            <TechnologyPuzzle
+              onComplete={handlePuzzleComplete}
+              onSkip={handleSkip}
+              onRestartSignal={restartSignal}
+            />
+            <button type="button" className="wp-link-btn" onClick={handleRestart}>
+              Restart Puzzle
+            </button>
+          </div>
+        )}
+
+        {/* ---------- COMPLETION ---------- */}
+        {stage === 'done' && (
+          <div className="wp-stage wp-stage--done">
+            <Confetti />
+            <button type="button" className="wp-mute-btn" onClick={toggleMute} aria-label={muted ? 'Unmute sound' : 'Mute sound'}>
+              {muted ? <FaVolumeMute /> : <FaVolumeUp />}
+            </button>
+            <h2 className="wp-done-title">AWESOME! YOU DID IT!</h2>
+            <p className="wp-done-sub">
+              You&apos;ve connected the pieces. Now connect with RitchieStreet!
+            </p>
+            <p className="wp-tagline-sub">WELCOME TO RITCHIESTREET!</p>
+            <button type="button" className="wp-btn wp-btn--primary wp-btn--lg" onClick={handleExplore}>
+              EXPLORE RITCHIESTREET
+            </button>
+          </div>
+        )}
+
+        {/* ---------- DESTINATION CARDS ---------- */}
+        {stage === 'cards' && (
+          <>
+            <div className="wp-hero wp-hero--compact">
+              <div className="wp-logo-glow">
+                <img src="/images/logo.webp" alt="Ritchie Street" className="wp-logo wp-logo--small" />
+              </div>
+              <h1 className="wp-tagline wp-tagline--small" aria-label={tagline}>
+                {tagline}
+              </h1>
+              <p className="wp-tagline-sub">Everything Technology. One Destination.</p>
+            </div>
+            <DestinationCards subscriptionAmount={subscriptionAmount} onNavigate={handleGo} />
+            <label className="wp-remember">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Remember my choice on this device
+            </label>
+          </>
+        )}
+      </div>
+    </Layout>
+  );
+};
+
+export default WelcomePage;

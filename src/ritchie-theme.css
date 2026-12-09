@@ -78,6 +78,20 @@ body {
   font-weight: 600;
 }
 
+.welcome-bar-link {
+  position: absolute;
+  left: 20px;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.welcome-bar-link:hover {
+  color: #fb923c;
+}
+
 .premium-main-header {
   background: #ffffff;
   padding: 20px 0;

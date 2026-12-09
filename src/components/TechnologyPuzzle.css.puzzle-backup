@@ -1,0 +1,207 @@
+/* Technology Puzzle - isolated .tp- scoped styles */
+
+.tp-wrap {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: tpFadeUp 0.6s ease both;
+}
+
+@keyframes tpFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.tp-hint {
+  text-align: center;
+  font-size: 14px;
+  color: #cbd5e1;
+  margin: 0 0 10px;
+}
+
+.tp-progress {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fb923c;
+  margin: 0 0 10px;
+  animation: tpPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tpPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+
+/* Board: 3 slots side by side */
+.tp-board {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 9 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(249, 115, 22, 0.3);
+  box-shadow: 0 0 34px rgba(249, 115, 22, 0.16), inset 0 0 40px rgba(0,0,0,0.35);
+}
+
+.tp-slot {
+  flex: 1 1 0;
+  position: relative;
+  border: none;
+  border-right: 2px dashed rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+}
+
+.tp-slot:last-child { border-right: none; }
+
+.tp-slot-ghost {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  filter: saturate(0.4);
+}
+
+.tp-piece-placed {
+  position: absolute;
+  inset: 0;
+  animation: tpPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes tpPop {
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.tp-slot--wrong {
+  animation: tpShake 0.4s ease;
+}
+
+@keyframes tpShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Tray of draggable pieces */
+.tp-tray {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+  min-height: 130px;
+  flex-wrap: wrap;
+}
+
+.tp-piece {
+  position: relative;
+  width: 110px;
+  height: 150px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  cursor: grab;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tp-piece:active { cursor: grabbing; }
+
+.tp-piece-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tp-piece:hover .tp-piece-face {
+  border-color: #fb923c;
+  box-shadow: 0 12px 28px rgba(249, 115, 22, 0.35);
+}
+
+.tp-piece--selected .tp-piece-face {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35), 0 12px 28px rgba(0,0,0,0.5);
+  animation: tpSelectedBob 1s ease-in-out infinite;
+}
+
+@keyframes tpSelectedBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.tp-piece--dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.6));
+}
+
+.tp-piece--dragging .tp-piece-face {
+  border-color: #fb923c;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.4);
+}
+
+/* Footer actions */
+.tp-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.tp-btn {
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0.4px;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tp-btn--ghost {
+  background: transparent;
+  color: #94a3b8;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+}
+
+.tp-btn--ghost:hover {
+  color: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+.tp-btn--skip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fb923c;
+  border: 1.5px solid rgba(251, 146, 60, 0.5);
+}
+
+.tp-btn--skip:hover {
+  background: rgba(249, 115, 22, 0.18);
+  transform: translateY(-2px);
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+  .tp-piece { width: 92px; height: 126px; }
+  .tp-tray { gap: 10px; min-height: 120px; }
+  .tp-actions { flex-direction: column; align-items: center; }
+  .tp-btn { width: 100%; max-width: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-wrap *, .tp-wrap *::before, .tp-wrap *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

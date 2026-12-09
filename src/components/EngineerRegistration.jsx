@@ -4,6 +4,7 @@ import Layout from '../api/Layout';
 import { getServicePaymentInfo, submitEngineerRegistration } from '../api/ServiceNetwork';
 import { submitPaymentDetails } from '../api/sn-engineer';
 import { SERVICE_TYPES } from '../constants/serviceTypes';
+import { buildUpiIntentUrl, copyToClipboard } from '../utils/upi';
 import './EngineerRegistration.css';
 
 const initialForm = {
@@ -49,6 +50,7 @@ const EngineerRegistration = () => {
   const [payMsg, setPayMsg] = useState('');
   const [payLoading, setPayLoading] = useState(false);
   const [payDone, setPayDone] = useState(false);
+  const [upiMsg, setUpiMsg] = useState('');
   const [idProof, setIdProof] = useState(null);
   const [idProofError, setIdProofError] = useState('');
   const idProofInputRef = useRef(null);
@@ -61,15 +63,27 @@ const EngineerRegistration = () => {
     });
   }, []);
 
-  // Generate the QR code once registration succeeds.
+  // Generate a scannable UPI payment QR once registration succeeds.
   useEffect(() => {
     if (!registration) return;
 
-    const payload = [
+    const info = paymentInfo || {};
+    const upiUrl = buildUpiIntentUrl({
+      upiId: info.upi_id,
+      payeeName: info.payee_name,
+      amount: registration.registration_fee,
+      currency: registration.currency || info.currency || 'INR',
+      reference: registration.reference,
+      note: 'RitchieStreet Engineer Registration'
+    });
+
+    // Genuine UPI intent QR — scanning it opens the payer's UPI app.
+    // Fallback to a readable text payload only if UPI details are missing.
+    const payload = upiUrl || [
       'Ritchie Street - Service Engineer Registration',
       `Reference: ${registration.reference}`,
       `Fee: ${registration.currency || 'INR'} ${registration.registration_fee}`,
-      `Payee: ${paymentInfo?.payee_name || 'Ritchie Street'}`,
+      `Payee: ${info.payee_name || 'Ritchie Street'}`,
       'Note: Service Engineer Registration Fee'
     ].join(' | ');
 
@@ -240,6 +254,28 @@ const EngineerRegistration = () => {
 
   const feeAmount = registration?.registration_fee ?? paymentInfo?.fee ?? 0;
   const feeCurrency = registration?.currency || paymentInfo?.currency || 'INR';
+  const upiId = paymentInfo?.upi_id || '';
+  const upiUrl = registration
+    ? buildUpiIntentUrl({
+        upiId,
+        payeeName: paymentInfo?.payee_name,
+        amount: feeAmount,
+        currency: feeCurrency,
+        reference: registration.reference,
+        note: 'RitchieStreet Engineer Registration'
+      })
+    : '';
+
+  const handleCopyUpi = async () => {
+    if (!upiId) return;
+    try {
+      await copyToClipboard(upiId);
+      setUpiMsg('UPI ID copied successfully!');
+      setTimeout(() => setUpiMsg(''), 3000);
+    } catch (err) {
+      setUpiMsg('Could not copy. Please copy the UPI ID manually.');
+    }
+  };
 
   return (
     <Layout
@@ -272,21 +308,48 @@ const EngineerRegistration = () => {
                   status will remain <strong>Pending</strong> until it is verified by our team.
                 </p>
 
-                <div className="sn-engineer-qr-wrap">
-                  <img src="/images/qr_code.jpeg" alt="Registration fee payment QR code" />
-                </div>
-
                 <div className="sn-engineer-payment-meta">
+                  <span>Registration Fee: <strong>{feeCurrency} {Number(feeAmount).toLocaleString('en-IN')}</strong></span>
                   <span>Reference: <strong>{registration.reference}</strong></span>
-                  <span className="sn-engineer-fee-amount">
-                    {feeCurrency} {Number(feeAmount).toLocaleString('en-IN')}
-                  </span>
                   <span className="sn-engineer-status-badge">
                     Payment Status: Pending Verification
                   </span>
                 </div>
 
+                {upiUrl && (
+                  <>
+                    <a className="sn-engineer-upi-btn" href={upiUrl}>
+                      PAY {feeCurrency} {Number(feeAmount).toLocaleString('en-IN')} USING UPI
+                    </a>
+                    <p className="sn-engineer-upi-or">OR</p>
+                  </>
+                )}
+
+                <div className="sn-engineer-qr-wrap">
+                  {qrDataUrl ? (
+                    <img src={qrDataUrl} alt="UPI payment QR code" />
+                  ) : (
+                    <img src="/images/qr_code.jpeg" alt="Registration fee payment QR code" />
+                  )}
+                </div>
+                <p className="sn-engineer-qr-caption">SCAN QR CODE with any UPI app (GPay, PhonePe, Paytm)</p>
+
+                {upiId && (
+                  <div className="sn-engineer-upi-id-row">
+                    <span>UPI ID: <strong>{upiId}</strong></span>
+                    <button type="button" className="sn-engineer-copy-btn" onClick={handleCopyUpi}>
+                      COPY UPI ID
+                    </button>
+                  </div>
+                )}
+                {upiMsg && <p className="sn-engineer-copied-msg">{upiMsg}</p>}
+                {paymentInfo?.payee_name && (
+                  <p className="sn-engineer-payee-line">Payee Name: <strong>{paymentInfo.payee_name}</strong></p>
+                )}
+
                 <div className="sn-engineer-note">
+                  <strong>Important:</strong> Before paying, verify that the payee name shown
+                  in your UPI app matches <strong>{paymentInfo?.payee_name || 'the registered payee'}</strong>.
                   After payment, our team will verify the transaction and activate your
                   engineer profile. Please keep your reference number
                   (<strong> {registration.reference} </strong>) handy for verification.

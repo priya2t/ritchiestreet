@@ -105,9 +105,6 @@ const EngineerLogin = () => {
               Not registered yet?{' '}
               <Link to="/service-engineer-registration">Register as a Service Engineer</Link>
             </p>
-            <p>
-              <Link to="/">&larr; Back to Ritchie Street</Link>
-            </p>
           </div>
         </div>
       </div>

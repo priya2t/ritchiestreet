@@ -1,11 +1,12 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BrandAnnouncer from './components/BrandAnnouncer';
 import PriceComparisonModal from './components/PriceComparisonModal';
 import { useUserStore } from './api/userStore';
 
+const WelcomePage = React.lazy(() => import('./components/WelcomePage'));
 const Home = React.lazy(() => import('./api/Home'));
 const ProductsPage = React.lazy(() => import('./api/ProductsPage'));
 const ProductDetail = React.lazy(() => import('./api/ProductDetail'));
@@ -19,6 +20,7 @@ const About = React.lazy(() => import('./components/About'));
 const Contact = React.lazy(() => import('./components/Contact'));
 const Services = React.lazy(() => import('./components/Services'));
 const Terms = React.lazy(() => import('./components/Terms'));
+const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy'));
 const CategoryProducts = React.lazy(() => import('./api/CategoryProducts'));
 const SearchResults = React.lazy(() => import('./api/SearchResults'));
 const BookService = React.lazy(() => import('./components/BookService'));
@@ -70,7 +72,8 @@ function App() {
     <Header />
     <Suspense fallback={<div className="page-loader" aria-live="polite">Loading page...</div>}>
       <Routes>
-        <Route path="/" element={<Home onPriceCompare={handlePriceCompare} />} />
+        <Route path="/" element={<WelcomePage />} />
+        <Route path="/shop" element={<Home onPriceCompare={handlePriceCompare} />} />
         <Route path="/products" element={<ProductsPage onPriceCompare={handlePriceCompare} />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<Cart />} />
@@ -83,6 +86,8 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/services" element={<Services />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
         <Route path="/category/:slug" element={<CategoryProducts onPriceCompare={handlePriceCompare} />} />
         <Route path="/search" element={<SearchResults onPriceCompare={handlePriceCompare} />} />
         <Route path="/book-service" element={<BookService />} />

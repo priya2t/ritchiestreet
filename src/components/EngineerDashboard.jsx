@@ -16,6 +16,7 @@ import {
   getNotifications,
   markNotificationsRead
 } from '../api/sn-engineer';
+import { buildUpiIntentUrl, copyToClipboard } from '../utils/upi';
 import './EngineerDashboard.css';
 
 const SECTIONS = [
@@ -71,6 +72,7 @@ const EngineerDashboard = () => {
   const [renewMsg, setRenewMsg] = useState('');
   const [renewLoading, setRenewLoading] = useState(false);
   const [renewQr, setRenewQr] = useState('');
+  const [upiMsg, setUpiMsg] = useState('');
 
   const loadEnquiries = useCallback(async () => {
     try {
@@ -194,15 +196,44 @@ const EngineerDashboard = () => {
   };
 
   // ---------- Subscription / Renewal ----------
+  const subInfo = subscription?.payment_info || {};
+  const renewReference = engineer ? `SN-ENG-${String(engineer.id).padStart(5, '0')}` : '';
+  const renewUpiUrl = buildUpiIntentUrl({
+    upiId: subInfo.upi_id,
+    payeeName: subInfo.payee_name,
+    amount: subInfo.fee,
+    currency: subInfo.currency || 'INR',
+    reference: renewReference,
+    note: 'RitchieStreet Engineer Subscription'
+  });
+
   useEffect(() => {
     if (section === 'subscription' && subscription?.payment_info) {
       const info = subscription.payment_info;
-      QRCode.toDataURL(
-        `Ritchie Street - Engineer Subscription | Fee: ${info.currency || 'INR'} ${info.fee} | Payee: ${info.payee_name || 'Ritchie Street'} | Note: ${info.payment_note || 'Monthly Subscription'}`,
-        { width: 320, margin: 1 }
-      ).then(setRenewQr).catch(() => setRenewQr(''));
+      // Genuine UPI intent QR — scanning opens the payer's UPI app.
+      const payload = buildUpiIntentUrl({
+        upiId: info.upi_id,
+        payeeName: info.payee_name,
+        amount: info.fee,
+        currency: info.currency || 'INR',
+        reference: renewReference,
+        note: 'RitchieStreet Engineer Subscription'
+      }) || `Ritchie Street - Engineer Subscription | Fee: ${info.currency || 'INR'} ${info.fee} | Payee: ${info.payee_name || 'Ritchie Street'} | Note: ${info.payment_note || 'Monthly Subscription'}`;
+      QRCode.toDataURL(payload, { width: 320, margin: 1 })
+        .then(setRenewQr).catch(() => setRenewQr(''));
     }
-  }, [section, subscription]);
+  }, [section, subscription, renewReference]);
+
+  const handleCopyUpi = async () => {
+    if (!subInfo.upi_id) return;
+    try {
+      await copyToClipboard(subInfo.upi_id);
+      setUpiMsg('UPI ID copied successfully!');
+      setTimeout(() => setUpiMsg(''), 3000);
+    } catch (err) {
+      setUpiMsg('Could not copy. Please copy the UPI ID manually.');
+    }
+  };
 
   const handleRenew = async (e) => {
     e.preventDefault();
@@ -421,7 +452,7 @@ const EngineerDashboard = () => {
                 <h1 className="snd-h1">Subscription Management</h1>
                 <div className="snd-sub-grid">
                   <div className="snd-sub-card">
-                    <h3>Monthly Subscription: ₹199</h3>
+                    <h3>Monthly Subscription: ₹{Number(subInfo.fee ?? engineer.subscription_amount).toLocaleString('en-IN')}</h3>
                     <table className="snd-sub-table">
                       <tbody>
                         <tr><td>Start Date</td><td>{engineer.subscription_start || '—'}</td></tr>
@@ -434,10 +465,40 @@ const EngineerDashboard = () => {
                   <div className="snd-sub-card">
                     <h3>Renew Subscription</h3>
                     <p className="snd-sub-note">
-                      Pay ₹199 via UPI and submit the transaction ID. Your subscription is
+                      Pay ₹{Number(subInfo.fee ?? engineer.subscription_amount).toLocaleString('en-IN')} via UPI
+                      and submit the transaction ID. Your subscription is
                       extended only after our team verifies the payment.
                     </p>
-                    <img src="/images/qr_code.jpeg" alt="Payment QR" className="snd-qr" />
+                    {renewUpiUrl && (
+                      <>
+                        <a className="snd-upi-btn" href={renewUpiUrl}>
+                          PAY ₹{Number(subInfo.fee ?? engineer.subscription_amount).toLocaleString('en-IN')} USING UPI
+                        </a>
+                        <p className="snd-upi-or">OR</p>
+                      </>
+                    )}
+                    {renewQr ? (
+                      <img src={renewQr} alt="UPI payment QR" className="snd-qr" />
+                    ) : (
+                      <img src="/images/qr_code.jpeg" alt="Payment QR" className="snd-qr" />
+                    )}
+                    <p className="snd-qr-caption">SCAN QR CODE with any UPI app (GPay, PhonePe, Paytm)</p>
+                    {subInfo.upi_id && (
+                      <div className="snd-upi-id-row">
+                        <span>UPI ID: <strong>{subInfo.upi_id}</strong></span>
+                        <button type="button" className="snd-copy-btn" onClick={handleCopyUpi}>
+                          COPY UPI ID
+                        </button>
+                      </div>
+                    )}
+                    {upiMsg && <p className="snd-copied-msg">{upiMsg}</p>}
+                    {subInfo.payee_name && (
+                      <p className="snd-payee-line">Payee Name: <strong>{subInfo.payee_name}</strong></p>
+                    )}
+                    <p className="snd-payee-warn">
+                      <strong>Important:</strong> verify the payee name shown in your UPI app
+                      matches <strong>{subInfo.payee_name || 'the registered payee'}</strong> before paying.
+                    </p>
                     <form onSubmit={handleRenew}>
                       <div className="snd-field">
                         <label>UPI Transaction ID (UTR)</label>

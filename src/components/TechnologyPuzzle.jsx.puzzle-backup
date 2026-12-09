@@ -1,0 +1,205 @@
+import React, { useEffect, useRef, useState } from 'react';
+import './TechnologyPuzzle.css';
+
+const PIECE_COUNT = 3;
+const PUZZLE_IMG = '/images/tech-puzzle.svg';
+const DRAG_THRESHOLD = 6;
+
+const pieceBackground = (index, widthPct, heightPct) => ({
+  backgroundImage: `url(${PUZZLE_IMG})`,
+  backgroundRepeat: 'no-repeat',
+  // Each piece shows a vertical third of the illustration.
+  backgroundSize: `${PIECE_COUNT * 100}% ${heightPct}%`,
+  backgroundPosition: `${-(index * (100 / PIECE_COUNT))}% 0%`,
+});
+
+const TechnologyPuzzle = ({ onComplete, onSkip, onRestartSignal }) => {
+  const [placed, setPlaced] = useState({ 0: false, 1: false, 2: false });
+  const [selected, setSelected] = useState(null);
+  const [drag, setDrag] = useState(null); // { id, x, y, dx, dy, moved }
+  const [wrongSlot, setWrongSlot] = useState(null);
+  const dragRef = useRef(null);
+  const pieceRefs = useRef({});
+  const completedRef = useRef(false);
+
+  const allPlaced = placed[0] && placed[1] && placed[2];
+  const placedCount = Object.values(placed).filter(Boolean).length;
+
+  useEffect(() => {
+    if (allPlaced && !completedRef.current) {
+      completedRef.current = true;
+      const t = setTimeout(() => onComplete && onComplete(), 650);
+      return () => clearTimeout(t);
+    }
+  }, [allPlaced, onComplete]);
+
+  useEffect(() => {
+    if (onRestartSignal) reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onRestartSignal]);
+
+  const reset = () => {
+    setPlaced({ 0: false, 1: false, 2: false });
+    setSelected(null);
+    setDrag(null);
+    dragRef.current = null;
+    completedRef.current = false;
+  };
+
+  const placePiece = (id) => {
+    setPlaced((p) => ({ ...p, [id]: true }));
+    setSelected(null);
+    setDrag(null);
+    dragRef.current = null;
+  };
+
+  // ---------- Pointer drag (mouse + touch) ----------
+  const handlePointerDown = (e, id) => {
+    if (placed[id]) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      id,
+      startX: e.clientX,
+      startY: e.clientY,
+      grabX: e.clientX - rect.left,
+      grabY: e.clientY - rect.top,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    d.moved = true;
+    setDrag({
+      id: d.id,
+      x: e.clientX - d.grabX,
+      y: e.clientY - d.grabY,
+    });
+  };
+
+  const handlePointerUp = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    if (d.moved) {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const slot = el && el.closest ? el.closest('.tp-slot') : null;
+      if (slot && Number(slot.dataset.slot) === d.id) {
+        placePiece(d.id);
+      } else if (slot) {
+        setWrongSlot(Number(slot.dataset.slot));
+        setTimeout(() => setWrongSlot(null), 450);
+      }
+      // otherwise snap back to tray
+    } else {
+      // Tap = select / deselect
+      setSelected((s) => (s === d.id ? null : d.id));
+    }
+    dragRef.current = null;
+    setDrag(null);
+  };
+
+  const handlePointerCancel = () => {
+    dragRef.current = null;
+    setDrag(null);
+  };
+
+  // ---------- Tap-to-place on slots ----------
+  const handleSlotTap = (id) => {
+    if (placed[id]) return;
+    if (selected === id) {
+      placePiece(id);
+    } else if (selected !== null) {
+      setWrongSlot(id);
+      setTimeout(() => setWrongSlot(null), 450);
+    }
+  };
+
+  const handleSlotKey = (e, id) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleSlotTap(id);
+    }
+  };
+
+  const handlePieceKey = (e, id) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setSelected((s) => (s === id ? null : id));
+    }
+  };
+
+  const isDragging = (id) => drag && drag.id === id;
+
+  return (
+    <div className="tp-wrap">
+      <p className="tp-hint">Drag a piece onto its matching spot — or tap a piece, then tap its spot.</p>
+      {placedCount > 0 && !allPlaced && (
+        <p className="tp-progress">Almost there! Keep going! ({placedCount}/{PIECE_COUNT})</p>
+      )}
+
+      <div className="tp-board" ref={pieceRefs}>
+        {Array.from({ length: PIECE_COUNT }, (_, i) => (
+          <button
+            key={`slot-${i}`}
+            type="button"
+            className={`tp-slot ${placed[i] ? 'tp-slot--filled' : ''} ${wrongSlot === i ? 'tp-slot--wrong' : ''}`}
+            data-slot={i}
+            onClick={() => handleSlotTap(i)}
+            onKeyDown={(e) => handleSlotKey(e, i)}
+            aria-label={placed[i] ? `Puzzle piece ${i + 1} placed` : `Puzzle slot ${i + 1}`}
+            disabled={placed[i]}
+          >
+            {!placed[i] && (
+              <span className="tp-slot-ghost" style={pieceBackground(i, 100, 100)} aria-hidden="true" />
+            )}
+            {placed[i] && (
+              <span className="tp-piece-placed" style={pieceBackground(i, 300, 100)} aria-hidden="true" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div className="tp-tray" aria-label="Puzzle pieces">
+        {Array.from({ length: PIECE_COUNT }, (_, i) => {
+          if (placed[i]) return null;
+          const style = isDragging(i)
+            ? { left: drag.x, top: drag.y, position: 'fixed', zIndex: 999, margin: 0 }
+            : pieceBackground(i, 300, 100);
+          return (
+            <button
+              key={`piece-${i}`}
+              type="button"
+              className={`tp-piece ${selected === i ? 'tp-piece--selected' : ''} ${isDragging(i) ? 'tp-piece--dragging' : ''}`}
+              style={style}
+              onPointerDown={(e) => handlePointerDown(e, i)}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+              onKeyDown={(e) => handlePieceKey(e, i)}
+              aria-label={`Puzzle piece ${i + 1}`}
+              aria-pressed={selected === i}
+            >
+              {!isDragging(i) && <span className="tp-piece-face" style={pieceBackground(i, 300, 100)} aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="tp-actions">
+        <button type="button" className="tp-btn tp-btn--ghost" onClick={reset}>
+          Restart Puzzle
+        </button>
+        <button type="button" className="tp-btn tp-btn--skip" onClick={onSkip}>
+          Skip Puzzle
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default TechnologyPuzzle;

@@ -2,7 +2,8 @@
 import { Link } from 'react-router-dom';
 import { getProducts } from './woocommerce';
 import Layout from './Layout';
-import { FaShippingFast, FaUndo, FaMoneyBillWave, FaHeadset, FaAward, FaTruck, FaTools, FaLock, FaPhone, FaWhatsapp } from 'react-icons/fa';
+import { FaShippingFast, FaUndo, FaMoneyBillWave, FaHeadset, FaAward, FaTruck, FaTools, FaLock, FaCheck } from 'react-icons/fa';
+import { getServicePaymentInfo } from './ServiceNetwork';
 import './Home.css';
 
 const CategoriesSection = React.lazy(() => import('../components/CategoriesSection'));
@@ -18,6 +19,21 @@ const BenefitCard = React.memo(({ icon: Icon, title, desc, accent }) => (
     <p className="premium-card__desc">{desc}</p>
   </article>
 ));
+
+const bookServiceCats = [
+  { img: '/images/laptop1.webp', label: 'Laptop Repair' },
+  { img: '/images/desktop.webp', label: 'Desktop Repair' },
+  { img: '/images/printer.webp', label: 'Printer Service' },
+  { img: '/images/cctv.webp', label: 'CCTV Services' },
+  { img: '/images/connecting.webp', label: 'Networking & Wi-Fi' },
+];
+
+const engineerBenefits = [
+  'Local Customer Enquiries',
+  'Choose Service Locations',
+  'Manage Your Dashboard',
+];
+
 
 const whyChooseData = [
   { icon: FaShippingFast, title: 'Free Shipping', desc: 'Fast & reliable delivery on all orders above Rs 1000.', accent: 'blue' },
@@ -41,6 +57,7 @@ const Home = ({ onPriceCompare }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [promoSlide, setPromoSlide] = useState(0);
   const [isPromoPaused, setIsPromoPaused] = useState(false);
+  const [snPaymentInfo, setSnPaymentInfo] = useState(null);
   const mainRef = useRef(null);
   const heroRef = useRef(null);
 
@@ -60,6 +77,9 @@ const Home = ({ onPriceCompare }) => {
 
   useEffect(() => {
     fetchProducts();
+    getServicePaymentInfo()
+      .then((data) => { if (data && data.success) setSnPaymentInfo(data); })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -123,6 +143,8 @@ const Home = ({ onPriceCompare }) => {
   const goToNextPromoSlide = useCallback(() => {
     setPromoSlide((prev) => (prev + 1) % promoBanners.length);
   }, [promoBanners]);
+
+  const subscriptionAmount = snPaymentInfo?.subscription_amount;
 
   return (
     <Layout
@@ -190,84 +212,65 @@ const Home = ({ onPriceCompare }) => {
           {/* Right: Live Business Panel */}
           <div className="hero-right">
 
-            {/* Services Grid */}
-            <div className="hrp-card hrp-services">
-              <div className="hrp-card-title">Our Services</div>
-              <div className="hrp-services-grid">
-                <Link to="/services" className="hrp-service-item">
-                  <span className="hrp-service-icon">
-                    <img src="/images/laptop1.webp" alt="Computer Repair" width="48" height="48" loading="lazy" decoding="async" />
+            {/* Book a Service */}
+            <div className="hrp-card hbp-book">
+              <div className="hrp-card-title">Book a Service</div>
+              <div className="hbp-book-heading">Need Technical Help?</div>
+              <p className="hbp-book-sub">Find the Right Service Professional Near You!</p>
+              <div className="hbp-book-cats">
+                {bookServiceCats.map((c) => (
+                  <span key={c.label} className="hbp-book-cat">
+                    <img src={c.img} alt={c.label} width="30" height="30" loading="lazy" decoding="async" />
+                    <span>{c.label}</span>
                   </span>
-                  <span className="hrp-service-label">Computer<br/>Repair</span>
-                </Link>
-                <Link to="/services" className="hrp-service-item">
-                  <span className="hrp-service-icon">
-                    <img src="/images/tv&mobile.webp" alt="TV Repair" width="48" height="48" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="hrp-service-label">Tv & Mobile<br/>Repair</span>
-                </Link>
-                <Link to="/services" className="hrp-service-item">
-                  <span className="hrp-service-icon">
-                    <img src="/images/printer.webp" alt="Printer Repair" width="48" height="48" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="hrp-service-label">Printer<br/>Service</span>
-                </Link>
-                <Link to="/contact" className="hrp-service-item">
-                  <span className="hrp-service-icon">
-                    <img src="/images/globe.webp" alt="Web Developement" width="48" height="48" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="hrp-service-label">Web<br/>Developement</span>
-                </Link>
+                ))}
               </div>
-            </div>
-
-            {/* Stats */}
-            <div className="hrp-card hrp-stats">
-              <div className="hrp-stats-grid">
-                <div className="hrp-stat-item">
-                  <span className="hrp-stat-num">10+</span>
-                  <span className="hrp-stat-label">Years Exp.</span>
-                </div>
-                <div className="hrp-stat-item">
-                  <span className="hrp-stat-num">5K+</span>
-                  <span className="hrp-stat-label">Customers</span>
-                </div>
-                <div className="hrp-stat-item">
-                  <span className="hrp-stat-num">15K+</span>
-                  <span className="hrp-stat-label">Repairs</span>
-                </div>
-                <div className="hrp-stat-item">
-                  <span className="hrp-stat-num">⚡</span>
-                  <span className="hrp-stat-label">Same Day</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Contact */}
-            <div className="hrp-card hrp-contact">
-              <div className="hrp-card-title">Quick Assistance</div>
-              {/*<p className="hrp-contact-subtitle">
-                Need help choosing a product or booking a repair?<br />
-                Our experts are ready to assist you.
-              </p>*/}
-              <div className="hrp-contact-row">
-                <a href="tel:+919876543210" className="hrp-contact-btn hrp-contact-call">
-                  <FaPhone /> Call Now
-                </a>
-                <a href="https://wa.me/919876543210" target="_blank" rel="noreferrer" className="hrp-contact-btn hrp-contact-wa">
-                  <FaWhatsapp /> WhatsApp
-                </a>
-              </div>
-              <p className="hrp-contact-email">
-                Prefer email? <a href="mailto:info@ritchiestreet.co.in">info@ritchiestreet.co.in</a>
+              <p className="hbp-book-text">
+                Laptop, Desktop, Printer, CCTV and Networking Services. Connect with
+                experienced local professionals through RitchieStreet.
               </p>
-              {/* Trust badges 
-              <div className="hrp-trust-row">
-                <span className="hrp-trust-badge">Γ£ô Genuine Parts</span>
-                <span className="hrp-trust-badge">Γ£ô Certified</span>
-                <span className="hrp-trust-badge">Γ£ô Warranty</span>
-                <span className="hrp-trust-badge">Γ£ô Same-Day Support</span>
-              </div>*/}
+              <Link to="/book-service" className="hbp-book-btn">BOOK NOW</Link>
+            </div>
+
+            {/* Engineer Login / Join the network */}
+            <div className="hrp-card hbp-engineer">
+              <div className="hrp-card-title">Engineer Login</div>
+              <div className="hbp-eng-body">
+                <div className="hbp-tech" aria-hidden="true">
+                  <img className="hbp-tech-svg" src="/images/engineer.png" alt="RitchieStreet service engineer" />
+                </div>
+                <div className="hbp-eng-main">
+                  <div className="hbp-eng-heading">ARE YOU A SERVICE ENGINEER?</div>
+                  <p className="hbp-eng-sub">
+                    Turn Your Technical Skills Into Business Opportunities!
+                  </p>
+                  <ul className="hbp-eng-benefits">
+                    {engineerBenefits.map((b) => (
+                      <li key={b}><FaCheck /> {b}</li>
+                    ))}
+                  </ul>
+                  <p className="hbp-eng-text">
+                    Join the RitchieStreet Service Network and connect with customers
+                    looking for technical services in your locality.
+                  </p>
+                </div>
+              </div>
+              <div className="hbp-eng-foot">
+                <div className="hbp-eng-membership">
+                  MONTHLY MEMBERSHIP
+                  {subscriptionAmount != null && (
+                    <strong>₹{Number(subscriptionAmount).toLocaleString('en-IN')}/month</strong>
+                  )}
+                </div>
+                <div className="hbp-eng-actions">
+                  <Link to="/engineer-login" className="hbp-btn hbp-btn--ghost">
+                    ENGINEER LOGIN
+                  </Link>
+                  <Link to="/service-engineer-registration" className="hbp-btn hbp-btn--primary">
+                    REGISTER NOW
+                  </Link>
+                </div>
+              </div>
             </div>
 
           </div>

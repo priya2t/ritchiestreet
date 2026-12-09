@@ -190,6 +190,7 @@ useEffect(() => {
     <header ref={headerRef} className={`premium-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="premium-announcement">
         {/*<span>Sales and Services are only within Chennai</span>*/}
+        <Link to="/?welcome=1" className="welcome-bar-link">Welcome</Link>
         <div className="visitor-counter">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -329,7 +330,7 @@ useEffect(() => {
       <nav className={`premium-nav ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="premium-nav-inner">
           {[
-            { to: '/', label: 'Home', end: true },
+            { to: '/shop', label: 'Home', end: true },
             { to: '/about', label: 'About Us' },
             { to: '/book-service', label: 'Book a Service' },
             { dropdown: 'engineer' },
