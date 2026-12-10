@@ -42,6 +42,8 @@ const Checkout = () => {
   const [error, setError] = useState('');
 
   // Service area validation: Chennai only
+  // Exception: dedicated Google Play reviewer account may use a test address.
+  const isReviewer = !!user?.is_reviewer;
   const isChennaiCity = (city) => {
     if (!city || city.trim() === '') return false;
     return city.trim().toLowerCase() === 'chennai';
@@ -50,8 +52,8 @@ const Checkout = () => {
   const serviceArea = useMemo(() => {
     const billingCity = billingForm.city || '';
     const shippingCity = shipToDifferentAddress ? (shippingForm.city || '') : billingCity;
-    const billingValid = isChennaiCity(billingCity);
-    const shippingValid = isChennaiCity(shippingCity);
+    const billingValid = isReviewer || isChennaiCity(billingCity);
+    const shippingValid = isReviewer || isChennaiCity(shippingCity);
     const billingEntered = billingCity.trim() !== '';
     const shippingEntered = shippingCity.trim() !== '';
     const hasError = (billingEntered && !billingValid) || (shippingEntered && !shippingValid);
@@ -201,13 +203,13 @@ const Checkout = () => {
         }
       }
 
-      // Validate Chennai service area
-      if (!isChennaiCity(billingForm.city)) {
+      // Validate Chennai service area (reviewer account exempt for app review)
+      if (!isReviewer && !isChennaiCity(billingForm.city)) {
         setError(serviceArea.message);
         setLoading(false);
         return;
       }
-      if (shipToDifferentAddress && !isChennaiCity(shippingForm.city)) {
+      if (!isReviewer && shipToDifferentAddress && !isChennaiCity(shippingForm.city)) {
         setError(serviceArea.message);
         setLoading(false);
         return;

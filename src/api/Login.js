@@ -106,7 +106,7 @@ const Login = () => {
       console.log('OTP sent response:', response);
       
       setOtpSent(true);
-      setOtpSentMessage(`OTP sent successfully! Your OTP is: ${response.otp} (For testing)`);
+      setOtpSentMessage('OTP sent successfully!');
       setSuccess(true);
       
     } catch (err) {

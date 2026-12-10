@@ -15,6 +15,8 @@ const ExistingUserLogin = () => {
   const [resendTimer, setResendTimer] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [reviewerMode, setReviewerMode] = useState(false);
+  const [passkey, setPasskey] = useState('');
   const inputRefs = useRef([]);
 
   // Redirect if already logged in (guard for users who visit /login while already authenticated)
@@ -50,7 +52,10 @@ const ExistingUserLogin = () => {
     setLoading(true);
     setError('');
     try {
-      await sendOTP(phone.trim());
+      const response = await sendOTP(phone.trim());
+      if (response && response.reviewer_mode) {
+        setReviewerMode(true);
+      }
       setStep(2);
       setResendTimer(30);
       setAttempts(0);
@@ -106,9 +111,9 @@ const ExistingUserLogin = () => {
 
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
-    const otpValue = otp.join('');
-    if (otpValue.length !== 6) {
-      setError('Please enter the 6-digit OTP');
+    const otpValue = reviewerMode ? passkey.trim() : otp.join('');
+    if (reviewerMode ? !otpValue : otpValue.length !== 6) {
+      setError(reviewerMode ? 'Please enter the verification code' : 'Please enter the 6-digit OTP');
       return;
     }
     if (attempts >= 5) {
@@ -119,7 +124,7 @@ const ExistingUserLogin = () => {
     setError('');
     try {
       const response = await verifyOTP(phone.trim(), otpValue);
-      const { token, user_id, user_email, user_display_name, phone: userPhone, is_new_user } = response;
+      const { token, user_id, user_email, user_display_name, phone: userPhone, is_new_user, is_reviewer } = response;
 
       localStorage.setItem('jwt_token', token);
 
@@ -130,6 +135,7 @@ const ExistingUserLogin = () => {
 
       const userData = {
         id: user_id,
+        is_reviewer: !!is_reviewer,
         email: customerData?.email || user_email || '',
         first_name: customerData?.first_name || user_display_name || 'Guest',
         last_name: customerData?.last_name || '',
@@ -178,10 +184,12 @@ const ExistingUserLogin = () => {
   const handleBack = () => {
     setStep(1);
     setOtp(['', '', '', '', '', '']);
+    setReviewerMode(false);
+    setPasskey('');
     setError('');
   };
 
-  const canSubmitOtp = otp.join('').length === 6 && !loading;
+  const canSubmitOtp = reviewerMode ? passkey.trim().length > 0 && !loading : otp.join('').length === 6 && !loading;
   const canSendOtp = phone.length === 10 && !loading;
 
   return (
@@ -816,12 +824,12 @@ const ExistingUserLogin = () => {
               {/* Step 2 — OTP Verification */}
               {step === 2 && (
                 <>
-                  <h2 className="auth-title">Enter OTP</h2>
-                  <p className="auth-subtitle">We've sent a 6-digit code to your mobile number.</p>
+                  <h2 className="auth-title">{reviewerMode ? 'Verification Required' : 'Enter OTP'}</h2>
+                  <p className="auth-subtitle">{reviewerMode ? 'Enter your verification code to continue.' : "We've sent a 6-digit code to your mobile number."}</p>
 
                   <div className="auth-info">
                     <span>📱</span>
-                    <span>OTP sent to <strong>+91 {phone}</strong></span>
+                    <span>{reviewerMode ? 'Verification for' : 'OTP sent to'} <strong>+91 {phone}</strong></span>
                   </div>
 
                   <div className="auth-change-row">
@@ -834,24 +842,43 @@ const ExistingUserLogin = () => {
                   {error && <div className="auth-error">{error}</div>}
 
                   <form onSubmit={handleVerifyOTP}>
-                    <div className="auth-otp-row" onPaste={handleOTPPaste}>
-                      {otp.map((digit, index) => (
+                    {reviewerMode ? (
+                      <div className="auth-phone-field">
                         <input
-                          key={index}
-                          ref={(el) => (inputRefs.current[index] = el)}
-                          type="text"
-                          inputMode="numeric"
-                          className={`auth-otp-box${digit ? ' filled' : ''}`}
-                          value={digit}
-                          maxLength="1"
-                          onChange={(e) => handleOTPChange(index, e.target.value)}
-                          onKeyDown={(e) => handleOTPKeyDown(index, e)}
-                          onFocus={(e) => e.target.select()}
+                          type="password"
+                          className="auth-phone-input"
+                          placeholder="Enter verification code"
+                          value={passkey}
+                          maxLength="64"
+                          autoFocus
+                          autoComplete="off"
+                          onChange={(e) => {
+                            setPasskey(e.target.value);
+                            setError('');
+                          }}
                           disabled={loading}
-                          aria-label={`OTP digit ${index + 1}`}
                         />
-                      ))}
-                    </div>
+                      </div>
+                    ) : (
+                      <div className="auth-otp-row" onPaste={handleOTPPaste}>
+                        {otp.map((digit, index) => (
+                          <input
+                            key={index}
+                            ref={(el) => (inputRefs.current[index] = el)}
+                            type="text"
+                            inputMode="numeric"
+                            className={`auth-otp-box${digit ? ' filled' : ''}`}
+                            value={digit}
+                            maxLength="1"
+                            onChange={(e) => handleOTPChange(index, e.target.value)}
+                            onKeyDown={(e) => handleOTPKeyDown(index, e)}
+                            onFocus={(e) => e.target.select()}
+                            disabled={loading}
+                            aria-label={`OTP digit ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
 
                     {attempts > 0 && attempts < 5 && (
                       <p className="auth-attempts">{5 - attempts} attempt{5 - attempts !== 1 ? 's' : ''} remaining</p>
@@ -862,16 +889,18 @@ const ExistingUserLogin = () => {
                       {loading ? 'Verifying...' : 'Continue'}
                     </button>
 
-                    <div className="auth-resend">
-                      <span>Didn't receive it?</span>
-                      {resendTimer > 0 ? (
-                        <span className="auth-resend-timer">Resend in {resendTimer}s</span>
-                      ) : (
-                        <button type="button" className="auth-resend-btn" onClick={handleResendOTP} disabled={loading}>
-                          Resend OTP
-                        </button>
-                      )}
-                    </div>
+                    {!reviewerMode && (
+                      <div className="auth-resend">
+                        <span>Didn't receive it?</span>
+                        {resendTimer > 0 ? (
+                          <span className="auth-resend-timer">Resend in {resendTimer}s</span>
+                        ) : (
+                          <button type="button" className="auth-resend-btn" onClick={handleResendOTP} disabled={loading}>
+                            Resend OTP
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </form>
                 </>
               )}

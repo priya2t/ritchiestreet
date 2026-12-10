@@ -64,7 +64,7 @@ const LoginFlow = () => {
       console.log('Login OTP sent response:', response);
       
       setStep(2);
-      setOtpSentMessage(`OTP sent successfully! Your OTP is: ${response.otp} (For testing)`);
+      setOtpSentMessage('OTP sent successfully!');
       setResendTimer(30); // Start 30-second timer
       
     } catch (err) {
@@ -101,7 +101,7 @@ const LoginFlow = () => {
       
       console.log('Login OTP resent response:', response);
       
-      setOtpSentMessage(`OTP resent successfully! Your OTP is: ${response.otp} (For testing)`);
+      setOtpSentMessage('OTP resent successfully!');
       setResendTimer(30); // Reset timer
       setOtp(''); // Clear OTP field
       

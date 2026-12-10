@@ -395,9 +395,11 @@ export const createOrder = async (orderData) => {
     console.log('Custom API URL:', customApiUrl);
     console.log('Request payload:', JSON.stringify(orderData, null, 2));
     
+    const token = localStorage.getItem('jwt_token');
     const response = await axios.post(customApiUrl, orderData, {
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       }
     });
     

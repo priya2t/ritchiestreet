@@ -83,7 +83,7 @@ const ExistingUserRegister = () => {
       }
       
       setStep(2);
-      setOtpSentMessage(`OTP sent successfully! Your OTP is: ${response.otp} (For testing)`);
+      setOtpSentMessage('OTP sent successfully!');
       setResendTimer(30);
       
     } catch (err) {
