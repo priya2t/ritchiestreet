@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useUserStore } from './userStore';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { getCustomer, updateCustomer, getOrders } from './woocommerce';
 import Layout from './Layout';
 import AccountHeader from '../components/AccountHeader';
@@ -1132,6 +1132,7 @@ const MyAccount = () => {
 
           {/* Profile Tab */}
           {activeTab === 'profile' && (
+            <>
             <div style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
@@ -1195,6 +1196,44 @@ const MyAccount = () => {
                 </button>
               </form>
             </div>
+            <div style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
+              padding: '32px',
+              maxWidth: '600px',
+              marginTop: '24px',
+              border: '1px solid #fecaca'
+            }}>
+              <h3 style={{
+                fontSize: '18px',
+                fontWeight: '600',
+                color: '#b91c1c',
+                margin: '0 0 8px 0'
+              }}>
+                Delete Account
+              </h3>
+              <p style={{ fontSize: '14px', color: '#6b7280', margin: '0 0 16px 0', lineHeight: '1.6' }}>
+                Request permanent deletion of your RitchieStreet account and associated personal information. This action is reviewed by our team and cannot be undone.
+              </p>
+              <Link
+                to="/delete-account"
+                style={{
+                  display: 'inline-block',
+                  padding: '12px 24px',
+                  backgroundColor: '#ffffff',
+                  color: '#b91c1c',
+                  border: '1px solid #b91c1c',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  textDecoration: 'none'
+                }}
+              >
+                Request Account Deletion
+              </Link>
+            </div>
+            </>
           )}
         </div>
       </main>

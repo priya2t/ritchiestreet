@@ -149,6 +149,7 @@ const Footer = () => {
                 <li><Link to="/contact" onClick={scrollToTop}>Replacement Policy</Link></li>
                 <li><Link to="/terms" onClick={scrollToTop}>Terms &amp; Conditions</Link></li>
                 <li><Link to="/privacy-policy" onClick={scrollToTop}>Privacy Policy</Link></li>
+                <li><Link to="/delete-account" onClick={scrollToTop}>Delete Account</Link></li>
                 <li><Link to="/contact" onClick={scrollToTop}>Contact Us</Link></li>
               </ul>
             </div>
@@ -208,6 +209,8 @@ const Footer = () => {
             <p className="rs-copyright">Copyright © 2026 Mak Technology India</p>
             <div className="rs-bottom-links">
               <Link to="/privacy-policy" onClick={scrollToTop}>Privacy</Link>
+              <span>|</span>
+              <Link to="/delete-account" onClick={scrollToTop}>Delete Account</Link>
               <span>|</span>
               <Link to="/terms" onClick={scrollToTop}>Terms</Link>
               <span>|</span>

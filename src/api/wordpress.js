@@ -370,6 +370,24 @@ export const submitServiceForm = async (formData) => {
     }
 };
 
+// Submit account deletion request
+export const submitAccountDeletion = async (formData) => {
+    try {
+        const response = await axios.post(`${WP_URL}/wp-json/custom/v1/request-account-deletion`, formData, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error submitting account deletion request:', error);
+        console.error('Error response status:', error.response?.status);
+        console.error('Error response data:', error.response?.data);
+        throw error;
+    }
+};
+
 // Submit Newsletter subscription
 export const submitNewsletter = async (email) => {
     try {
