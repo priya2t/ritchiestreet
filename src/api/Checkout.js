@@ -631,6 +631,17 @@ const Checkout = () => {
               <button type="submit" className="place-order-btn" disabled={loading || !serviceArea.isAvailable}>
                 {loading ? 'Processing...' : 'Place Order Securely'}
               </button>
+
+              <p style={{
+                fontSize: '13px', color: '#64748b', textAlign: 'center',
+                margin: '14px 0 0 0', lineHeight: '1.6'
+              }}>
+                Please review our{' '}
+                <Link to="/replacement-policy" style={{ color: '#f15b29', fontWeight: '600', textDecoration: 'none' }}>
+                  Replacement Policy
+                </Link>
+                {' '}before placing your order. We do not accept general returns.
+              </p>
             </form>
           </div>
 

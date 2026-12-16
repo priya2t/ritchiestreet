@@ -94,6 +94,7 @@ const Contact = () => {
     name: '',
     email: '',
     phone: '',
+    enquiry_type: 'general',
     product: '',
     description: ''
   });
@@ -133,7 +134,7 @@ const Contact = () => {
     try {
       await submitContactForm(formData);
       setSubmitted(true);
-      setFormData({ name: '', email: '', phone: '', product: '', description: '' });
+      setFormData({ name: '', email: '', phone: '', enquiry_type: 'general', product: '', description: '' });
       setTimeout(() => {
         setSubmitted(false);
       }, 5000);
@@ -416,6 +417,25 @@ const Contact = () => {
                     style={{ ...inputStyle, ...(focused === 'phone' ? focusStyle : {}) }}
                     onFocus={() => setFocused('phone')} onBlur={() => setFocused('')}
                   />
+                </div>
+
+                {/* Enquiry Type */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>
+                    Enquiry Type *
+                  </label>
+                  <select
+                    name="enquiry_type"
+                    value={formData.enquiry_type} onChange={handleChange} required
+                    style={{ ...inputStyle, ...(focused === 'enquiry_type' ? focusStyle : {}) }}
+                    onFocus={() => setFocused('enquiry_type')} onBlur={() => setFocused('')}
+                  >
+                    <option value="general">General Enquiry</option>
+                    <option value="replacement">Replacement Request (damaged / defective / wrong item)</option>
+                    <option value="order">Order Support</option>
+                    <option value="product">Product Finder / Availability</option>
+                    <option value="warranty">Warranty / Service Support</option>
+                  </select>
                 </div>
 
                 {/* Item Name */}

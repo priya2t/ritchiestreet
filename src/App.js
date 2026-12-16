@@ -21,6 +21,7 @@ const Contact = React.lazy(() => import('./components/Contact'));
 const Services = React.lazy(() => import('./components/Services'));
 const Terms = React.lazy(() => import('./components/Terms'));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy'));
+const ReplacementPolicy = React.lazy(() => import('./components/ReplacementPolicy'));
 const DeleteAccount = React.lazy(() => import('./components/DeleteAccount'));
 const CategoryProducts = React.lazy(() => import('./api/CategoryProducts'));
 const SearchResults = React.lazy(() => import('./api/SearchResults'));
@@ -89,6 +90,7 @@ function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/replacement-policy" element={<ReplacementPolicy />} />
         <Route path="/delete-account" element={<DeleteAccount />} />
         <Route path="/category/:slug" element={<CategoryProducts onPriceCompare={handlePriceCompare} />} />
         <Route path="/search" element={<SearchResults onPriceCompare={handlePriceCompare} />} />
