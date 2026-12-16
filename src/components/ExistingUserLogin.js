@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useUserStore } from '../api/userStore';
-import { sendOTP, verifyOTP } from '../api/wordpress';
+import { sendOTP, verifyOTP, apiErrorMessage } from '../api/wordpress';
 import { getCustomer } from '../api/woocommerce';
 
 const ExistingUserLogin = () => {
@@ -60,8 +60,7 @@ const ExistingUserLogin = () => {
       setResendTimer(30);
       setAttempts(0);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Failed to send OTP. Please try again.';
-      setError(msg);
+      setError(apiErrorMessage(err, 'Failed to send OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -78,8 +77,7 @@ const ExistingUserLogin = () => {
       setOtp(['', '', '', '', '', '']);
       setTimeout(() => inputRefs.current[0]?.focus(), 50);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Failed to resend OTP.';
-      setError(msg);
+      setError(apiErrorMessage(err, 'Failed to resend OTP.'));
     } finally {
       setLoading(false);
     }
@@ -174,8 +172,7 @@ const ExistingUserLogin = () => {
       }, 1500);
     } catch (err) {
       setAttempts((p) => p + 1);
-      const msg = err.response?.data?.message || err.message || 'Invalid OTP. Please try again.';
-      setError(msg);
+      setError(apiErrorMessage(err, 'Invalid OTP. Please try again.'));
     } finally {
       setLoading(false);
     }

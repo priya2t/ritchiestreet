@@ -11,6 +11,21 @@ const CUSTOM_API = `${WP_URL}/wp-json/custom/v1`;
 const CONSUMER_KEY = process.env.REACT_APP_WC_CONSUMER_KEY;
 const CONSUMER_SECRET = process.env.REACT_APP_WC_CONSUMER_SECRET;
 
+// Convert an axios error into a user-friendly message. Axios reports
+// request-level failures (DNS failure, CORS block, connection refused) with
+// the generic message "Network Error" and no response object.
+export const apiErrorMessage = (err, fallback) => {
+    if (err && err.response && err.response.data) {
+        const data = err.response.data;
+        if (data.message) return data.message;
+        if (data.code) return `Error: ${data.code}`;
+    }
+    if (err && err.message === 'Network Error') {
+        return 'Unable to reach the server. Please check your internet connection and try again.';
+    }
+    return (err && err.message) || fallback;
+};
+
 // Fetch all products from WooCommerce
 export const getProducts = async (page = 1, perPage = 12) => {
     try {

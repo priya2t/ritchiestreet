@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useUserStore } from '../api/userStore';
-import { requestRegistrationOTP, verifyRegistrationOTP } from '../api/wordpress';
+import { requestRegistrationOTP, verifyRegistrationOTP, apiErrorMessage } from '../api/wordpress';
 import Layout from '../api/Layout';
 
 const ExistingUserRegister = () => {
@@ -88,20 +88,8 @@ const ExistingUserRegister = () => {
       
     } catch (err) {
       console.error('Request Registration OTP error:', err);
-      
-      let errorMessage = 'Failed to send OTP. Please try again.';
-      if (err.response) {
-        console.error('Error response:', err.response.data);
-        if (err.response.data && err.response.data.message) {
-          errorMessage = err.response.data.message;
-        } else if (err.response.data && err.response.data.code) {
-          errorMessage = `Error: ${err.response.data.code}`;
-        }
-      } else if (err.message) {
-        errorMessage = err.message;
-      }
-      
-      setError(errorMessage);
+      if (err.response) console.error('Error response:', err.response.data);
+      setError(apiErrorMessage(err, 'Failed to send OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -133,20 +121,8 @@ const ExistingUserRegister = () => {
       
     } catch (err) {
       console.error('Resend Registration OTP error:', err);
-      
-      let errorMessage = 'Failed to resend OTP. Please try again.';
-      if (err.response) {
-        console.error('Error response:', err.response.data);
-        if (err.response.data && err.response.data.message) {
-          errorMessage = err.response.data.message;
-        } else if (err.response.data && err.response.data.code) {
-          errorMessage = `Error: ${err.response.data.code}`;
-        }
-      } else if (err.message) {
-        errorMessage = err.message;
-      }
-      
-      setError(errorMessage);
+      if (err.response) console.error('Error response:', err.response.data);
+      setError(apiErrorMessage(err, 'Failed to resend OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -229,20 +205,8 @@ const ExistingUserRegister = () => {
       
     } catch (err) {
       console.error('Verify Registration OTP error:', err);
-      
-      let errorMessage = 'Invalid OTP. Please try again.';
-      if (err.response) {
-        console.error('Error response:', err.response.data);
-        if (err.response.data && err.response.data.message) {
-          errorMessage = err.response.data.message;
-        } else if (err.response.data && err.response.data.code) {
-          errorMessage = `Error: ${err.response.data.code}`;
-        }
-      } else if (err.message) {
-        errorMessage = err.message;
-      }
-      
-      setError(errorMessage);
+      if (err.response) console.error('Error response:', err.response.data);
+      setError(apiErrorMessage(err, 'Invalid OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
