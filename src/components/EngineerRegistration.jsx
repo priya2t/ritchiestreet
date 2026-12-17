@@ -288,13 +288,13 @@ const EngineerRegistration = () => {
             <h1>Service Engineer Registration</h1>
             <p>
               Join the Ritchie Street service network. Fill in your details below and
-              complete the one-time registration fee to get listed as an authorized
+              complete the monthly subscription payment to get listed as an authorized
               service engineer.
             </p>
           </div>
 
           <div className="sn-engineer-fee-banner">
-            <span>One-time Registration Fee:</span>
+            <span>Monthly Subscription:</span>
             <strong>₹{Number(feeAmount).toLocaleString('en-IN')}</strong>
           </div>
 
@@ -309,7 +309,7 @@ const EngineerRegistration = () => {
                 </p>
 
                 <div className="sn-engineer-payment-meta">
-                  <span>Registration Fee: <strong>{feeCurrency} {Number(feeAmount).toLocaleString('en-IN')}</strong></span>
+                  <span>Monthly Subscription: <strong>{feeCurrency} {Number(feeAmount).toLocaleString('en-IN')}</strong></span>
                   <span>Reference: <strong>{registration.reference}</strong></span>
                   <span className="sn-engineer-status-badge">
                     Payment Status: Pending Verification
