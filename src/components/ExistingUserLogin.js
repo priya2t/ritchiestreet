@@ -813,7 +813,7 @@ const ExistingUserLogin = () => {
                   <p className="auth-terms">
                     By continuing, you agree to our{' '}
                     <Link to="/terms">Terms of Use</Link> and{' '}
-                    <Link to="/terms">Privacy Policy</Link>.
+                    <Link to="/privacy-policy">Privacy Policy</Link>.
                   </p>
                 </>
               )}

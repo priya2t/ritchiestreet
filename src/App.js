@@ -1,10 +1,15 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BrandAnnouncer from './components/BrandAnnouncer';
 import PriceComparisonModal from './components/PriceComparisonModal';
 import { useUserStore } from './api/userStore';
+
+import IOSAppShell from './ios/IOSAppShell';
+import IOSCategories from './ios/IOSCategories';
 
 const WelcomePage = React.lazy(() => import('./components/WelcomePage'));
 const Home = React.lazy(() => import('./api/Home'));
@@ -33,9 +38,29 @@ const EngineerDashboard = React.lazy(() => import('./components/EngineerDashboar
 
 function App() {
   const { initAuth } = useUserStore();
+
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedPrice, setSelectedPrice] = useState(0);
   const [isComparisonOpen, setComparisonOpen] = useState(false);
+
+  // Detect native iOS application.
+  // Normal website and Android TWA retain their existing layout.
+const isIOSPreview = (() => {
+  if (process.env.NODE_ENV !== 'development') return false;
+
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get('iosPreview') === '1') {
+    sessionStorage.setItem('iosPreview', '1');
+  }
+
+  return sessionStorage.getItem('iosPreview') === '1';
+})();
+
+const isIOSApp =
+  (Capacitor.isNativePlatform() &&
+    Capacitor.getPlatform() === 'ios') ||
+  isIOSPreview;
 
   // Initialize authentication state on app load
   useEffect(() => {
@@ -49,8 +74,10 @@ function App() {
         e.preventDefault();
       }
     };
+
     document.addEventListener('contextmenu', blockImageActions);
     document.addEventListener('dragstart', blockImageActions);
+
     return () => {
       document.removeEventListener('contextmenu', blockImageActions);
       document.removeEventListener('dragstart', blockImageActions);
@@ -70,48 +97,138 @@ function App() {
   };
 
   return (
-  <Router basename="/" useTransitions>
-    <Header />
-    <Suspense fallback={<div className="page-loader" aria-live="polite">Loading page...</div>}>
-      <Routes>
-        <Route path="/" element={<WelcomePage />} />
-        <Route path="/shop" element={<Home onPriceCompare={handlePriceCompare} />} />
-        <Route path="/products" element={<ProductsPage onPriceCompare={handlePriceCompare} />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/order-success/:orderId" element={<OrderSuccess />} />
-        <Route path="/login" element={<ExistingUserLogin />} />
-        <Route path="/register" element={<ExistingUserRegister />} />
-        <Route path="/my-account" element={<MyAccount />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
-        <Route path="/replacement-policy" element={<ReplacementPolicy />} />
-        <Route path="/delete-account" element={<DeleteAccount />} />
-        <Route path="/category/:slug" element={<CategoryProducts onPriceCompare={handlePriceCompare} />} />
-        <Route path="/search" element={<SearchResults onPriceCompare={handlePriceCompare} />} />
-        <Route path="/book-service" element={<BookService />} />
-        <Route path="/service-engineer-registration" element={<EngineerRegistration />} />
-        <Route path="/engineer-login" element={<EngineerLogin />} />
-        <Route path="/engineer-activate" element={<EngineerActivate />} />
-        <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
-      </Routes>
-    </Suspense>
-    <BrandAnnouncer />
-    <Footer />
-    <PriceComparisonModal
-      key={selectedProduct?.id || 'modal'}
-      isOpen={isComparisonOpen}
-      onClose={handleCloseComparison}
-      product={selectedProduct}
-      price={selectedPrice}
-    />
-  </Router>
-);
+    <Router basename="/" useTransitions>
+
+      {/* Existing website header - hidden only in native iOS */}
+      {!isIOSApp && <Header />}
+
+      {/* Native iOS app shell */}
+      {isIOSApp && (
+        <IOSAppShell>
+          <Suspense
+            fallback={
+              <div className="page-loader" aria-live="polite">
+                Loading page...
+              </div>
+            }
+          >
+            <Routes>
+              <Route
+                path="/"
+                element={<Navigate to="/shop" replace />}
+              />
+
+              <Route
+                path="/shop"
+                element={<Home onPriceCompare={handlePriceCompare} />}
+              />
+
+              <Route
+                path="/ios-categories"
+                element={<IOSCategories />}
+              />
+
+              <Route
+                path="/products"
+                element={<ProductsPage onPriceCompare={handlePriceCompare} />}
+              />
+
+              <Route path="/product/:id" element={<ProductDetail />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+              <Route path="/login" element={<ExistingUserLogin />} />
+              <Route path="/register" element={<ExistingUserRegister />} />
+              <Route path="/my-account" element={<MyAccount />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route
+                path="/privacy"
+                element={<Navigate to="/privacy-policy" replace />}
+              />
+              <Route path="/replacement-policy" element={<ReplacementPolicy />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
+
+              <Route
+                path="/category/:slug"
+                element={<CategoryProducts onPriceCompare={handlePriceCompare} />}
+              />
+
+              <Route
+                path="/search"
+                element={<SearchResults onPriceCompare={handlePriceCompare} />}
+              />
+
+              <Route path="/book-service" element={<BookService />} />
+              <Route path="/service-engineer-registration" element={<EngineerRegistration />} />
+              <Route path="/engineer-login" element={<EngineerLogin />} />
+              <Route path="/engineer-activate" element={<EngineerActivate />} />
+              <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
+
+              <Route path="*" element={<Navigate to="/shop" replace />} />
+            </Routes>
+          </Suspense>
+        </IOSAppShell>
+      )}
+
+      {/* Original website layout - completely preserved */}
+      {!isIOSApp && (
+        <>
+          <Suspense
+            fallback={
+              <div className="page-loader" aria-live="polite">
+                Loading page...
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<WelcomePage />} />
+              <Route path="/shop" element={<Home onPriceCompare={handlePriceCompare} />} />
+              <Route path="/products" element={<ProductsPage onPriceCompare={handlePriceCompare} />} />
+              <Route path="/product/:id" element={<ProductDetail />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+              <Route path="/login" element={<ExistingUserLogin />} />
+              <Route path="/register" element={<ExistingUserRegister />} />
+              <Route path="/my-account" element={<MyAccount />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+              <Route path="/replacement-policy" element={<ReplacementPolicy />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
+              <Route path="/category/:slug" element={<CategoryProducts onPriceCompare={handlePriceCompare} />} />
+              <Route path="/search" element={<SearchResults onPriceCompare={handlePriceCompare} />} />
+              <Route path="/book-service" element={<BookService />} />
+              <Route path="/service-engineer-registration" element={<EngineerRegistration />} />
+              <Route path="/engineer-login" element={<EngineerLogin />} />
+              <Route path="/engineer-activate" element={<EngineerActivate />} />
+              <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
+            </Routes>
+          </Suspense>
+
+          <BrandAnnouncer />
+          <Footer />
+        </>
+      )}
+
+      {/* Shared price comparison functionality */}
+      <PriceComparisonModal
+        key={selectedProduct?.id || 'modal'}
+        isOpen={isComparisonOpen}
+        onClose={handleCloseComparison}
+        product={selectedProduct}
+        price={selectedPrice}
+      />
+
+    </Router>
+  );
 }
 
 export default App;

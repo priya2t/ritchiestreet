@@ -273,7 +273,7 @@ const ExistingUserRegister = () => {
                 By continuing, you agree to RitchieStreet's{' '}
                 <Link to="/terms" style={styles.link}>Terms of Use</Link>
                 {' '}and{' '}
-                <Link to="/privacy" style={styles.link}>Privacy Policy</Link>.
+                <Link to="/privacy-policy" style={styles.link}>Privacy Policy</Link>.
               </div>
 
               <div style={styles.signupText}>
