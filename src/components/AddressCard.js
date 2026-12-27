@@ -1,12 +1,58 @@
 import React from 'react';
 
-const AddressCard = ({ title, address, onEdit, onAdd, isEditing, children, type }) => {
+const AddressCard = ({ title, address, onEdit, onAdd, isEditing, children, type, mobile = false }) => {
   const hasAddress = address && (
     address.first_name || 
     address.address_1 || 
     address.city || 
     address.state
   );
+
+  // Compact card for the native app
+  if (mobile) {
+    return (
+      <div className="ma-address-card">
+        <div className="ma-address-head">
+          <div className="ma-address-title">
+            <span className="ma-address-icon">{type === 'billing' ? '💳' : '🚚'}</span>
+            <h3>{title}</h3>
+          </div>
+          {!isEditing && (
+            <button
+              type="button"
+              className={hasAddress ? 'ma-address-btn ma-address-btn-ghost' : 'ma-address-btn ma-address-btn-solid'}
+              onClick={hasAddress ? onEdit : onAdd}
+            >
+              {hasAddress ? 'Edit' : 'Add'}
+            </button>
+          )}
+        </div>
+
+        {isEditing ? (
+          <div className="ma-address-form-wrap">{children}</div>
+        ) : hasAddress ? (
+          <div className="ma-address-body">
+            <p className="ma-address-name">{address.first_name} {address.last_name}</p>
+            {address.company && <p className="ma-address-line">{address.company}</p>}
+            <p className="ma-address-line">
+              {address.address_1}
+              {address.address_2 && <><br />{address.address_2}</>}
+            </p>
+            <p className="ma-address-line">{address.city}, {address.state} {address.postcode}</p>
+            {address.phone && <p className="ma-address-line">📞 {address.phone}</p>}
+            {address.email && <p className="ma-address-line">✉️ {address.email}</p>}
+          </div>
+        ) : (
+          <div className="ma-address-empty">
+            <p>No {title.toLowerCase()} set</p>
+            <button type="button" className="ma-address-btn ma-address-btn-solid" onClick={onAdd}>
+              Add {title}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div style={{

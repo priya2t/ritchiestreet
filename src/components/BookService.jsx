@@ -19,7 +19,7 @@ const initialForm = {
 
 const serviceTypes = SERVICE_TYPES;
 
-const BookService = () => {
+const BookService = ({ mobileApp = false }) => {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -89,13 +89,102 @@ const BookService = () => {
     { icon: <FiMapPin size={18} />, text: 'Coverage across Chennai' }
   ];
 
+  const formCard = (
+    <div className="sn-booking-form-card">
+      {bookingId ? (
+        <div className="sn-booking-success-box">
+          <h3>Booking Request Submitted</h3>
+          <p>
+            Thank you! Your service booking request (ID: {bookingId}) has been
+            received. Our team will contact you shortly to confirm the schedule.
+          </p>
+          <button
+            type="button"
+            className="sn-booking-submit"
+            style={{ marginTop: '24px', maxWidth: '280px' }}
+            onClick={() => setBookingId(null)}
+          >
+            Book Another Service
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate>
+          <h2>Service Booking Form</h2>
+          <div className="sn-booking-form-grid">
+            <div className="sn-booking-field">
+              <label htmlFor="sn-name">Full Name <span className="sn-booking-required">*</span></label>
+              <input id="sn-name" name="name" type="text" value={formData.name} onChange={handleChange} placeholder="Your full name" />
+              {errors.name && <span className="sn-booking-error-text">{errors.name}</span>}
+            </div>
+            <div className="sn-booking-field">
+              <label htmlFor="sn-phone">Phone <span className="sn-booking-required">*</span></label>
+              <input id="sn-phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="10-digit mobile number" />
+              {errors.phone && <span className="sn-booking-error-text">{errors.phone}</span>}
+            </div>
+            <div className="sn-booking-field">
+              <label htmlFor="sn-email">Email <span className="sn-booking-required">*</span></label>
+              <input id="sn-email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" />
+              {errors.email && <span className="sn-booking-error-text">{errors.email}</span>}
+            </div>
+            <div className="sn-booking-field">
+              <label htmlFor="sn-service-type">Service Type <span className="sn-booking-required">*</span></label>
+              <select id="sn-service-type" name="service_type" value={formData.service_type} onChange={handleChange}>
+                <option value="">Select a service</option>
+                {serviceTypes.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              {errors.service_type && <span className="sn-booking-error-text">{errors.service_type}</span>}
+            </div>
+            <div className="sn-booking-field sn-booking-field--full">
+              <label htmlFor="sn-product-details">Product Details <span className="sn-booking-required">*</span></label>
+              <input id="sn-product-details" name="product_details" type="text" value={formData.product_details} onChange={handleChange} placeholder="Brand, model, approximate purchase date" />
+              {errors.product_details && <span className="sn-booking-error-text">{errors.product_details}</span>}
+            </div>
+            <div className="sn-booking-field sn-booking-field--full">
+              <label htmlFor="sn-address">Service Address <span className="sn-booking-required">*</span></label>
+              <textarea id="sn-address" name="address" value={formData.address} onChange={handleChange} placeholder="Address where the service visit is required" />
+              {errors.address && <span className="sn-booking-error-text">{errors.address}</span>}
+            </div>
+            <div className="sn-booking-field">
+              <label htmlFor="sn-preferred-date">Preferred Date <span className="sn-booking-required">*</span></label>
+              <input id="sn-preferred-date" name="preferred_date" type="date" value={formData.preferred_date} onChange={handleChange} min={new Date().toISOString().split('T')[0]} />
+              {errors.preferred_date && <span className="sn-booking-error-text">{errors.preferred_date}</span>}
+            </div>
+            <div className="sn-booking-field">
+              <label htmlFor="sn-message">Additional Message <span className="sn-booking-required">*</span></label>
+              <input id="sn-message" name="message" type="text" value={formData.message} onChange={handleChange} placeholder="Any other details" />
+              {errors.message && <span className="sn-booking-error-text">{errors.message}</span>}
+            </div>
+          </div>
+
+          {error && <div className="sn-booking-alert sn-booking-alert--error">{error}</div>}
+
+          <button type="submit" className="sn-booking-submit" disabled={loading}>
+            {loading ? 'Submitting...' : 'Submit Booking Request'}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+
   return (
     <Layout
       title="Book a Service - Ritchie Street"
       description="Book a professional electronics repair and installation service from Ritchie Street in Chennai."
     >
-      <div className="sn-booking-page">
+      <div className={`sn-booking-page${mobileApp ? ' sn-booking-page--mobile' : ''}`}>
         <div className="sn-booking-container">
+          {mobileApp ? (
+            <>
+              <div className="sn-booking-mobile-title">
+                <h1>Book a Service</h1>
+                <p>Share your requirement and our team will schedule a visit at your convenience.</p>
+              </div>
+              {formCard}
+            </>
+          ) : (
+            <>
           <div className="sn-booking-hero">
             <h1>Book a Service</h1>
             <p>
@@ -126,83 +215,10 @@ const BookService = () => {
               </div>
             </aside>
 
-            <div className="sn-booking-form-card">
-              {bookingId ? (
-                <div className="sn-booking-success-box">
-                  <h3>Booking Request Submitted</h3>
-                  <p>
-                    Thank you! Your service booking request (ID: {bookingId}) has been
-                    received. Our team will contact you shortly to confirm the schedule.
-                  </p>
-                  <button
-                    type="button"
-                    className="sn-booking-submit"
-                    style={{ marginTop: '24px', maxWidth: '280px' }}
-                    onClick={() => setBookingId(null)}
-                  >
-                    Book Another Service
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} noValidate>
-                  <h2>Service Booking Form</h2>
-                  <div className="sn-booking-form-grid">
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-name">Full Name <span className="sn-booking-required">*</span></label>
-                      <input id="sn-name" name="name" type="text" value={formData.name} onChange={handleChange} placeholder="Your full name" />
-                      {errors.name && <span className="sn-booking-error-text">{errors.name}</span>}
-                    </div>
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-phone">Phone <span className="sn-booking-required">*</span></label>
-                      <input id="sn-phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="10-digit mobile number" />
-                      {errors.phone && <span className="sn-booking-error-text">{errors.phone}</span>}
-                    </div>
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-email">Email <span className="sn-booking-required">*</span></label>
-                      <input id="sn-email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" />
-                      {errors.email && <span className="sn-booking-error-text">{errors.email}</span>}
-                    </div>
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-service-type">Service Type <span className="sn-booking-required">*</span></label>
-                      <select id="sn-service-type" name="service_type" value={formData.service_type} onChange={handleChange}>
-                        <option value="">Select a service</option>
-                        {serviceTypes.map((s) => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                      {errors.service_type && <span className="sn-booking-error-text">{errors.service_type}</span>}
-                    </div>
-                    <div className="sn-booking-field sn-booking-field--full">
-                      <label htmlFor="sn-product-details">Product Details <span className="sn-booking-required">*</span></label>
-                      <input id="sn-product-details" name="product_details" type="text" value={formData.product_details} onChange={handleChange} placeholder="Brand, model, approximate purchase date" />
-                      {errors.product_details && <span className="sn-booking-error-text">{errors.product_details}</span>}
-                    </div>
-                    <div className="sn-booking-field sn-booking-field--full">
-                      <label htmlFor="sn-address">Service Address <span className="sn-booking-required">*</span></label>
-                      <textarea id="sn-address" name="address" value={formData.address} onChange={handleChange} placeholder="Address where the service visit is required" />
-                      {errors.address && <span className="sn-booking-error-text">{errors.address}</span>}
-                    </div>
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-preferred-date">Preferred Date <span className="sn-booking-required">*</span></label>
-                      <input id="sn-preferred-date" name="preferred_date" type="date" value={formData.preferred_date} onChange={handleChange} min={new Date().toISOString().split('T')[0]} />
-                      {errors.preferred_date && <span className="sn-booking-error-text">{errors.preferred_date}</span>}
-                    </div>
-                    <div className="sn-booking-field">
-                      <label htmlFor="sn-message">Additional Message <span className="sn-booking-required">*</span></label>
-                      <input id="sn-message" name="message" type="text" value={formData.message} onChange={handleChange} placeholder="Any other details" />
-                      {errors.message && <span className="sn-booking-error-text">{errors.message}</span>}
-                    </div>
-                  </div>
-
-                  {error && <div className="sn-booking-alert sn-booking-alert--error">{error}</div>}
-
-                  <button type="submit" className="sn-booking-submit" disabled={loading}>
-                    {loading ? 'Submitting...' : 'Submit Booking Request'}
-                  </button>
-                </form>
-              )}
-            </div>
+            {formCard}
           </div>
+            </>
+          )}
         </div>
       </div>
     </Layout>

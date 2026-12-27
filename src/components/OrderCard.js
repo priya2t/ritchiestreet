@@ -1,10 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const OrderCard = ({ order }) => {
+const OrderCard = ({ order, mobile = false }) => {
   const navigate = useNavigate();
 
-  // Calculate total with GST and shipping
+  // Calculate order total. Prefer the actual WooCommerce order total
+  // (authoritative charged amount); fall back to subtotal + shipping.
   const calculateOrderTotal = (order) => {
     let subtotal = 0;
 
@@ -19,18 +20,14 @@ const OrderCard = ({ order }) => {
       subtotal = parseFloat(order.total) || 0;
     }
 
-    // Calculate GST (18%)
-    const gst = subtotal * 0.18;
-
-    // Calculate shipping (free for orders >= 1000, otherwise 50)
+    // Shipping (free for orders >= 1000, otherwise 50)
     const shipping = subtotal >= 1000 ? 0 : 50;
 
-    // Calculate grand total
-    const grandTotal = subtotal + gst + shipping;
+    const wcTotal = parseFloat(order.total);
+    const grandTotal = !isNaN(wcTotal) && wcTotal > 0 ? wcTotal : subtotal + shipping;
 
     return {
       subtotal,
-      gst,
       shipping,
       grandTotal
     };
@@ -54,6 +51,54 @@ const OrderCard = ({ order }) => {
   };
 
   const statusColors = getStatusColor(order.status);
+
+  const orderDate = new Date(order.date_created).toLocaleDateString('en-IN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const handleViewOrder = () => navigate(`/order-success/${order.id}`, { state: { order } });
+
+  // Compact card for the native app
+  if (mobile) {
+    return (
+      <div className="ma-order-card">
+        <div className="ma-order-top">
+          <div className="ma-order-id">
+            <span className="ma-order-num">Order #{order.id}</span>
+            <span className="ma-order-date">{orderDate}</span>
+          </div>
+          <span
+            className="ma-order-status"
+            style={{ backgroundColor: statusColors.bg, color: statusColors.text }}
+          >
+            <i style={{ backgroundColor: statusColors.dot }}></i>
+            {order.status}
+          </span>
+        </div>
+        <div className="ma-order-bottom">
+          <div className="ma-order-total">
+            <span className="ma-order-total-label">Total</span>
+            <span className="ma-order-total-value">₹{grandTotal.toFixed(2)}</span>
+            {order.advance_payment_accepted === 'yes' && (
+              <span className="ma-order-advance">
+                ✅ {order.advance_payment_percentage || 50}% Advance Payment Enabled
+              </span>
+            )}
+          </div>
+          <div className="ma-order-actions">
+            <button type="button" className="ma-order-btn ma-order-btn-ghost" onClick={handleViewOrder}>
+              View Order
+            </button>
+            <button type="button" className="ma-order-btn ma-order-btn-solid" onClick={handleViewOrder}>
+              Track Order
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{

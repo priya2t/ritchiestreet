@@ -1,0 +1,2777 @@
+/* =========================================
+   RitchieStreet Shared Mobile App
+   Android + iOS
+========================================= */
+
+.mobile-app-shell {
+  --mobile-primary: #ed5725;
+  --mobile-primary-dark: #c94418;
+  --mobile-text: #202124;
+  --mobile-muted: #777777;
+  --mobile-border: #eeeeee;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f7f8fa;
+  color: var(--mobile-text);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  /* overflow-x:hidden would create a scroll container and break the
+     sticky header; clip hides overflow without one. hidden remains as
+     the fallback for engines without clip support. */
+  overflow-x: hidden;
+  overflow-x: clip;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+}
+
+/* The global responsive.css rule (html,body { overflow-x:hidden })
+   has the same sticky-breaking effect inside the app. Scoped override
+   via the rs-app-mode class set by App.js - website is unaffected. */
+html.rs-app-mode,
+html.rs-app-mode body {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* HEADER */
+
+.mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #ffffff;
+  border-bottom: 1px solid var(--mobile-border);
+  padding-top: env(safe-area-inset-top);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.mobile-header-top {
+  min-height: 58px;
+  padding: 7px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.mobile-brand img {
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 125px;
+  object-fit: contain;
+}
+
+.mobile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile-header-actions button {
+  position: relative;
+  width: 35px;
+  height: 38px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-header-actions svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-cart-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: var(--mobile-primary);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* SEARCH */
+
+.mobile-search-wrap {
+  position: relative;
+  width: calc(100% - 30px);
+  margin: 3px 15px 12px;
+}
+
+.mobile-search {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 6px 0 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #f8f8f8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #263246;
+  font-family: inherit;
+  /* 16px prevents iOS auto-zoom on focus */
+  font-size: 16px;
+  outline: none;
+}
+
+.mobile-search-input::placeholder {
+  color: #9aa3af;
+}
+
+.mobile-search-submit {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mobile-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-search-submit svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* SEARCH SUGGESTIONS */
+
+.mobile-search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #ffffff;
+  border: 1px solid var(--mobile-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.mobile-search-suggest-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.mobile-search-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+
+.mobile-search-suggest-item:active {
+  background: #fff3ee;
+}
+
+.mobile-search-suggest-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #8a94a6;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-search-suggest-item:active .mobile-search-suggest-icon {
+  stroke: var(--mobile-primary);
+}
+
+.mobile-search-suggest-text {
+  flex: 1;
+  min-width: 0;
+  color: #263246;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-search-suggest-status {
+  padding: 14px;
+  color: #687386;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* DROPDOWN MENU */
+
+.mobile-menu {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  width: min(290px, calc(100vw - 20px));
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 8px 0 12px;
+  background: #ffffff;
+  border: 1px solid var(--mobile-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+}
+
+.mobile-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--mobile-border);
+  color: var(--mobile-primary);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.mobile-menu-heading button {
+  border: 0;
+  background: transparent;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.mobile-menu > a {
+  display: block;
+  padding: 12px 17px;
+  color: #333333;
+  text-decoration: none;
+  font-size: 13px;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.mobile-menu > a:active {
+  background: #fff3ee;
+  color: var(--mobile-primary);
+}
+
+/* MAIN CONTENT */
+
+.mobile-app-content {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding-bottom: 15px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.mobile-bottom-nav {
+  position: fixed;
+  z-index: 1100;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 62px;
+  padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+  background: #ffffff;
+  border-top: 1px solid #eeeeee;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.mobile-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  color: #777777;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-nav-item.active {
+  color: var(--mobile-primary);
+}
+
+.mobile-nav-icon {
+  position: relative;
+  min-height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.mobile-nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mobile-nav-item.active .mobile-nav-label {
+  font-weight: 700;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 360px) {
+  .mobile-header-actions {
+    gap: 9px;
+  }
+
+  .mobile-brand img {
+    max-width: 105px;
+  }
+
+  .mobile-nav-label {
+    font-size: 9px;
+  }
+}
+
+/* TABLETS */
+
+@media (min-width: 768px) {
+  .mobile-app-shell {
+    max-width: 600px;
+    margin: 0 auto;
+    min-height: 100vh;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.06);
+  }
+
+  .mobile-bottom-nav {
+    left: 50%;
+    right: auto;
+    width: 100%;
+    max-width: 600px;
+    transform: translateX(-50%);
+  }
+}
+/* ================================
+   MOBILE HOME PAGE
+================================ */
+
+.mobile-home {
+  width: 100%;
+  padding-bottom: 20px;
+  overflow: hidden;
+}
+
+/* MOBILE PRODUCTS PAGE (app only) */
+
+.mobile-products-count {
+  color: #687386;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mobile-products-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mobile-products-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #f8f8f8;
+  color: #263246;
+  font-size: 13px;
+}
+
+.mobile-products-sort {
+  min-height: 42px;
+  max-width: 45%;
+  padding: 0 8px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263246;
+  font-size: 13px;
+}
+
+.mobile-load-more {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  min-height: 44px;
+  margin: 18px auto 6px;
+  border: 1px solid #f07818;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #e85d04;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-load-more:active {
+  background: #fff3ee;
+}
+
+/* MOBILE BANNER CAROUSEL (mobile app only)
+   One viewport, four slides, one banner visible at a time. */
+
+.mobile-banner-carousel {
+  position: relative;
+  overflow: hidden;
+  margin: 4px 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.mobile-banner-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.45s ease;
+}
+
+.mobile-banner-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  /* Fixed aspect ratio keeps slide height constant - no layout shift. */
+  aspect-ratio: 1300 / 433;
+}
+
+.mobile-banner-slide a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mobile-banner-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.mobile-banner-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.mobile-banner-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.30);
+  cursor: pointer;
+}
+
+.mobile-banner-dot.active {
+  background: #ed5725;
+}
+
+/* App welcome screen - reuses the shared dark street.webp splash
+   design from WelcomePage.css (same as the website welcome page).
+   Only viewport sizing is app-tuned for the visible MobileHeader;
+   colors, imagery and typography come from the shared stylesheet. */
+.wp-page.mobile-welcome {
+  min-height: calc(100dvh - 118px - env(safe-area-inset-top));
+}
+
+/* HOME SECTIONS */
+
+.mobile-home-section {
+  padding: 14px 12px 10px;
+}
+
+.mobile-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mobile-section-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.mobile-section-heading a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #e85d04;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* CATEGORY GRID */
+
+.mobile-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mobile-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 5px;
+  background: #fff;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  color: #263246;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mobile-category-image {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-category-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* PRODUCT GRID */
+
+.mobile-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mobile-product-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+}
+
+.mobile-product-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  padding: 8px;
+  background: #fff;
+}
+
+.mobile-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mobile-discount-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #e63946;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.mobile-product-info {
+  padding: 10px;
+}
+
+.mobile-product-name {
+  display: -webkit-box;
+  min-height: 37px;
+  overflow: hidden;
+  color: #202b3c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mobile-product-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mobile-product-pricing strong {
+  color: #172033;
+  font-size: 16px;
+}
+
+.mobile-product-pricing del {
+  color: #9299a5;
+  font-size: 12px;
+}
+
+.mobile-product-savings {
+  display: block;
+  margin-top: 3px;
+  color: #168447;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mobile-product-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mobile-add-button {
+  width: 100%;
+  min-height: 34px;
+  border: none;
+  border-radius: 7px;
+  background: #f07818;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.mobile-add-button:disabled {
+  opacity: 0.5;
+}
+
+.mobile-product-actions > * {
+  max-width: 100%;
+}
+
+.mobile-loading,
+.mobile-error,
+.mobile-products-empty {
+  padding: 20px 10px;
+  color: #687386;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* PRODUCT COLLECTIONS */
+
+.mobile-collection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-collection-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  background: #fff;
+  color: #263246;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobile-collection-card img {
+  width: 65px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.mobile-collection-card span {
+  flex: 1;
+}
+
+.mobile-collection-card svg {
+  color: #e85d04;
+}
+
+/* SERVICE CARDS */
+
+.mobile-service-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin: 12px;
+  padding: 17px 14px;
+  border-radius: 14px;
+}
+
+.mobile-book-service {
+  background: #fff3e8;
+  border: 1px solid #ffdfc2;
+}
+
+.mobile-engineer-service {
+  background: #edf4ff;
+  border: 1px solid #d5e5ff;
+}
+
+.mobile-service-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff;
+  color: #e85d04;
+  font-size: 20px;
+}
+
+.mobile-engineer-service .mobile-service-icon {
+  color: #2463b4;
+}
+
+.mobile-service-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-service-content h2 {
+  margin: 0 0 7px;
+  color: #202b3c;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.mobile-service-content p {
+  margin: 0 0 12px;
+  color: #626e7f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mobile-service-content > a,
+.mobile-engineer-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #e85d04;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.mobile-engineer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mobile-engineer-actions a:first-child {
+  background: #245da8;
+}
+
+.mobile-engineer-actions a:last-child {
+  background: #fff;
+  border: 1px solid #245da8;
+  color: #245da8;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 360px) {
+  .mobile-category-grid {
+    gap: 7px;
+  }
+
+  .mobile-category-image {
+    width: 50px;
+    height: 50px;
+  }
+
+  .mobile-product-image {
+    height: 118px;
+  }
+
+  .mobile-service-card {
+    gap: 9px;
+    padding: 13px 10px;
+  }
+}
+
+/* =========================================
+   SHARED PAGES INSIDE THE APP SHELL
+   Typography overrides for shared website
+   pages (search results, product detail,
+   category, cart) rendered within the
+   native app. The website never renders
+   inside .mobile-app-shell, so these rules
+   cannot affect the website.
+========================================= */
+
+.mobile-app-shell .sr-header-text h1,
+.mobile-app-shell .cp-header-text h1,
+.mobile-app-shell .cart-page-title {
+  font-size: 20px;
+}
+
+.mobile-app-shell .sr-breadcrumb,
+.mobile-app-shell .cp-breadcrumb {
+  font-size: 12px;
+}
+
+.mobile-app-shell .sr-card-title,
+.mobile-app-shell .cp-card-title,
+.mobile-app-shell .cart-product-name {
+  font-size: 13px;
+}
+
+.mobile-app-shell .sr-card-price,
+.mobile-app-shell .cp-card-price {
+  font-size: 16px;
+}
+
+.mobile-app-shell .sr-empty-state h2,
+.mobile-app-shell .cp-empty h2,
+.mobile-app-shell .cp-error h2 {
+  font-size: 18px;
+}
+
+.mobile-app-shell .pd-page .pd-title {
+  font-size: 20px;
+}
+
+.mobile-app-shell .pd-page .pd-price {
+  font-size: 24px;
+}
+
+.mobile-app-shell .pd-page .pd-original-price {
+  font-size: 15px;
+}
+
+.mobile-app-shell .pd-page .pd-section-title {
+  font-size: 17px;
+}
+
+.mobile-app-shell .cart-page h2,
+.mobile-app-shell .cart-totals-title {
+  font-size: 16px;
+}
+
+/* App welcome screen (MobileWelcome only - website welcome unaffected) */
+.wp-page.mobile-welcome .wp-tagline--small {
+  font-size: 20px;
+}
+
+.wp-page.mobile-welcome .wp-nav-btn {
+  height: 54px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+/* =========================================
+   FOOTER - APP ONLY
+   Overrides for the shared Footer rendered
+   inside the native app shell. Every rule is
+   scoped to .mobile-app-shell, so the website
+   footer (desktop and mobile browser) is
+   completely unaffected.
+========================================= */
+
+/* Main footer: single centred column at any width */
+.mobile-app-shell .rs-footer .rs-footer-grid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.mobile-app-shell .rs-footer-main {
+  padding: 18px 0 14px;
+}
+
+.mobile-app-shell .rs-footer-widget {
+  text-align: center;
+}
+
+.mobile-app-shell .rs-footer-logo {
+  width: auto;
+  height: auto;
+  margin: 0 auto 10px;
+}
+
+.mobile-app-shell .rs-footer-logo img {
+  margin: 0 auto;
+}
+
+.mobile-app-shell .rs-footer-heading {
+  font-size: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+}
+
+.mobile-app-shell .rs-footer-heading::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.mobile-app-shell .rs-footer-links {
+  gap: 2px;
+}
+
+.mobile-app-shell .rs-footer-links a {
+  justify-content: center;
+  font-size: 12px;
+  padding: 5px 0;
+}
+
+.mobile-app-shell .rs-footer-links a::before {
+  display: none;
+}
+
+.mobile-app-shell .rs-contact-item {
+  justify-content: center;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .rs-footer-contact {
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .rs-footer-socials {
+  justify-content: center;
+}
+
+.mobile-app-shell .rs-nl-form {
+  max-width: 300px;
+  margin: 0 auto 8px;
+}
+
+.mobile-app-shell .rs-nl-input,
+.mobile-app-shell .rs-nl-btn {
+  font-size: 12px;
+}
+
+.mobile-app-shell .rs-nl-msg {
+  font-size: 11px;
+}
+
+.mobile-app-shell .rs-review-rotator {
+  text-align: center;
+}
+
+.mobile-app-shell .rs-rr-text,
+.mobile-app-shell .rs-rr-author,
+.mobile-app-shell .rs-rr-score {
+  font-size: 12px;
+}
+
+/* Bottom bar: centred copyright, wrapping links, payment card */
+.mobile-app-shell .rs-footer-bottom {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.mobile-app-shell .rs-bottom-inner {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: auto;
+  min-height: 0;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.mobile-app-shell .rs-copyright {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #94a3b8;
+  text-align: center;
+  white-space: normal;
+}
+
+.mobile-app-shell .rs-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+}
+
+.mobile-app-shell .rs-bottom-links a {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Hide the "|" separators - flex gap handles spacing cleanly */
+.mobile-app-shell .rs-bottom-links span {
+  display: none;
+}
+
+/* Payment Methods card: centred, responsive, safe-area aware */
+.mobile-app-shell .rs-payment-card {
+  width: 100%;
+  max-width: 322px;
+  margin: 0 auto;
+  padding: 12px 14px;
+}
+
+.mobile-app-shell .rs-payment-card__header {
+  justify-content: center;
+}
+
+.mobile-app-shell .rs-payment-card__methods {
+  justify-content: center;
+}
+
+.mobile-app-shell .rs-payment-card__trust {
+  justify-content: center;
+}
+
+.mobile-app-shell .rs-cod-badge {
+  font-size: 11px;
+}
+
+/* =========================================
+   MOBILE CART (app only - MobileCart.jsx)
+========================================= */
+
+.mobile-cart-page {
+  padding-bottom: 20px;
+}
+
+.mobile-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mobile-cart-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+}
+
+.mobile-cart-item-image {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.mobile-cart-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mobile-cart-item-noimg {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.mobile-cart-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-cart-item-name {
+  color: #202b3c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mobile-cart-item-price {
+  color: #172033;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mobile-cart-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 2px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.mobile-cart-qty-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-cart-qty-btn:active {
+  background: #fff3ee;
+  color: var(--mobile-primary);
+}
+
+.mobile-cart-qty-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mobile-cart-qty-value {
+  min-width: 34px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobile-cart-item-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.mobile-cart-item-subtotal {
+  color: #172033;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mobile-cart-remove {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-cart-remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mobile-cart-remove:active {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.mobile-cart-totals {
+  padding: 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+}
+
+.mobile-cart-totals-title {
+  margin: 0 0 10px;
+  color: #172033;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mobile-cart-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.mobile-cart-grand-total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #eef1f5;
+  color: #172033;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mobile-cart-gst-note {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.mobile-cart-checkout-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mobile-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-cart-checkout-btn:disabled {
+  opacity: 0.5;
+}
+
+.mobile-cart-continue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 360px) {
+  .mobile-cart-item-image {
+    flex-basis: 62px;
+    width: 62px;
+    height: 62px;
+  }
+}
+
+/* =========================================
+   SEARCH RESULTS - APP ONLY
+   Removes the decorative results header
+   (search icon, "Search Results" title,
+   product count and keyword) inside the
+   native app and keeps a compact Sort By
+   bar above the product grid. Scoped to
+   .mobile-app-shell - website unaffected.
+========================================= */
+
+.mobile-app-shell .sr-page {
+  padding-top: 12px;
+}
+
+.mobile-app-shell .sr-breadcrumb {
+  margin-bottom: 10px;
+}
+
+/* Hide the icon + heading + count/keyword block completely */
+.mobile-app-shell .sr-header-left {
+  display: none;
+}
+
+/* Flatten the header card into a compact sort row */
+.mobile-app-shell .sr-header {
+  padding: 0;
+  margin-bottom: 12px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 0;
+}
+
+.mobile-app-shell .sr-sort {
+  width: 100%;
+}
+
+.mobile-app-shell .sr-sort label {
+  font-size: 12px;
+  color: #475569;
+}
+
+.mobile-app-shell .sr-sort select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 32px 9px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.mobile-app-shell .sr-grid {
+  gap: 12px;
+}
+
+/* =========================================
+   CATEGORY PAGES - APP ONLY
+   Same simplified layout as search results:
+   hides the decorative category header card
+   (icon, heading, product count) and keeps a
+   compact Sort By bar above the product grid.
+   Applies to /category/* pages (refurbished,
+   used, rental, etc.) inside the app shell.
+========================================= */
+
+.mobile-app-shell .cp-page {
+  padding-top: 12px;
+}
+
+.mobile-app-shell .cp-breadcrumb {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+/* Hide the icon + heading + "Showing X Products" block completely */
+.mobile-app-shell .cp-header-left {
+  display: none;
+}
+
+/* Flatten the header card into a compact sort row */
+.mobile-app-shell .cp-header {
+  padding: 0;
+  margin-bottom: 12px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 0;
+}
+
+.mobile-app-shell .filter-toolbar {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 8px;
+}
+
+.mobile-app-shell .sort-dropdown-wrapper {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-app-shell .sort-dropdown-label {
+  font-size: 12px;
+  color: #475569;
+}
+
+.mobile-app-shell .sort-dropdown-select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 32px 9px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.mobile-app-shell .cp-grid {
+  gap: 12px;
+}
+
+/* =========================================
+   OTP INPUTS - APP ONLY
+   Keeps all six OTP boxes fully visible on
+   narrow app screens. Boxes share the
+   available width equally (flex) so the
+   group always fits, centred, with no
+   horizontal overflow. Scoped to
+   .mobile-app-shell - website OTP screens
+   are unaffected.
+========================================= */
+
+/* Login OTP - ExistingUserLogin (.auth-otp-*) */
+.mobile-app-shell .auth-otp-row {
+  width: 100%;
+  gap: 8px;
+}
+
+.mobile-app-shell .auth-otp-box {
+  flex: 1 1 0;
+  width: auto;
+  max-width: 54px;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  font-size: 20px;
+}
+
+/* Register OTP - ExistingUserRegister
+   (inline styles overridden via classes) */
+.mobile-app-shell .otp-container {
+  width: 100%;
+  gap: 8px !important;
+}
+
+.mobile-app-shell .otp-input {
+  flex: 1 1 0;
+  width: auto !important;
+  max-width: 54px;
+  min-width: 0;
+  height: 54px !important;
+  padding: 0;
+  font-size: 20px !important;
+}
+
+/* =========================================
+   CHECKOUT - APP ONLY
+   Compact single-page checkout for the
+   native app. All rules are scoped to
+   .mobile-app-shell; the website checkout
+   keeps its original desktop/mobile design.
+   The sticky bar uses the same form submit
+   handler as the original Place Order button.
+========================================= */
+
+.mobile-app-shell .checkout {
+  background: #f7f8fa;
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+/* Compact progress indicator: Cart / Address / Payment */
+.mobile-app-shell .checkout-progress-container {
+  padding: 10px 15px 2px;
+}
+
+.mobile-app-shell .checkout-progress {
+  max-width: none;
+}
+
+.mobile-app-shell .progress-step {
+  gap: 5px;
+  font-size: 11px;
+}
+
+.mobile-app-shell .progress-step .step-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.mobile-app-shell .progress-line {
+  max-width: 44px;
+  height: 2px;
+}
+
+/* Single column layout + tighter spacing */
+.mobile-app-shell .checkout-container {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 8px 15px 16px;
+}
+
+.mobile-app-shell .checkout-main {
+  gap: 10px;
+}
+
+.mobile-app-shell .checkout-sidebar {
+  position: static;
+  gap: 10px;
+  order: 2;
+}
+
+/* Compact cards */
+.mobile-app-shell .checkout-card {
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.mobile-app-shell .checkout-card .card-header {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+}
+
+.mobile-app-shell .checkout-card .card-header h2 {
+  font-size: 15px;
+}
+
+.mobile-app-shell .checkout-card .card-body {
+  gap: 9px;
+}
+
+.mobile-app-shell .checkout-card .form-row {
+  gap: 9px;
+}
+
+.mobile-app-shell .checkout-card .form-group label {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.mobile-app-shell .checkout-card .form-group input {
+  height: 44px;
+  padding: 0 10px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+
+.mobile-app-shell .shipping-toggle-card {
+  padding: 11px 14px;
+}
+
+.mobile-app-shell .shipping-toggle {
+  font-size: 13px;
+}
+
+.mobile-app-shell .payment-card .payment-method {
+  padding: 10px 12px;
+}
+
+.mobile-app-shell .payment-card .payment-method label {
+  font-size: 13px;
+}
+
+/* Messages */
+.mobile-app-shell .checkout-error-message {
+  padding: 10px 12px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.mobile-app-shell .service-area-warning-box {
+  padding: 10px 12px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.mobile-app-shell .service-area-success,
+.mobile-app-shell .service-area-error {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* Order summary card */
+.mobile-app-shell .order-summary-card {
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.mobile-app-shell .order-summary-card .card-header h2 {
+  font-size: 15px;
+}
+
+.mobile-app-shell .order-summary-card .order-items {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .order-summary-card .order-item {
+  gap: 8px;
+}
+
+.mobile-app-shell .order-summary-card .order-item-name {
+  font-size: 12px;
+}
+
+.mobile-app-shell .order-summary-card .order-item-qty {
+  font-size: 11px;
+}
+
+.mobile-app-shell .order-summary-card .order-item-price {
+  font-size: 13px;
+}
+
+.mobile-app-shell .checkout-divider {
+  margin: 10px 0;
+}
+
+.mobile-app-shell .order-summary-card .order-totals {
+  gap: 6px;
+}
+
+.mobile-app-shell .order-summary-card .total-row {
+  font-size: 12px;
+}
+
+.mobile-app-shell .order-summary-card .total-row.final {
+  font-size: 15px;
+}
+
+.mobile-app-shell .order-summary-card .total-row.final span:last-child {
+  font-size: 16px;
+}
+
+/* Hide decorative security badges in the app */
+.mobile-app-shell .security-badges {
+  display: none;
+}
+
+/* Empty cart state */
+.mobile-app-shell .checkout-empty {
+  margin: 12px;
+  padding: 32px 16px;
+  border-radius: 14px;
+}
+
+.mobile-app-shell .checkout-empty h2 {
+  font-size: 20px;
+}
+
+/* Sticky place-order bar above the bottom nav */
+.mobile-app-shell .checkout-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 15px;
+  background: #ffffff;
+  border-top: 1px solid #eeeeee;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-app-shell .checkout-sticky-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-app-shell .checkout-sticky-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #777777;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.mobile-app-shell .checkout-sticky-amount {
+  font-size: 17px;
+  font-weight: 800;
+  color: #202124;
+  line-height: 1.2;
+}
+
+.mobile-app-shell .checkout-sticky-btn {
+  flex: 1;
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f15b29 0%, #ff7a50 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.mobile-app-shell .checkout-sticky-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Centre the bar on tablet-width app shells */
+@media (min-width: 768px) {
+  .mobile-app-shell .checkout-sticky-bar {
+    left: 50%;
+    right: auto;
+    width: 100%;
+    max-width: 600px;
+    transform: translateX(-50%);
+  }
+}
+
+/* =========================================
+   ORDER SUCCESS - APP ONLY
+   Compact order confirmation for the native
+   app. Pure presentational overrides scoped
+   to .mobile-app-shell - order data, status,
+   pricing and navigation logic are untouched,
+   and the website page is unaffected.
+========================================= */
+
+.mobile-app-shell .order-success-page {
+  min-height: auto;
+  padding: 10px 12px;
+  background: #f7f8fa;
+}
+
+/* Remove confetti animation layer */
+.mobile-app-shell .confetti-container {
+  display: none;
+}
+
+.mobile-app-shell .order-success-container {
+  max-width: 560px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #eeeeee;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Compact success hero */
+.mobile-app-shell .success-hero {
+  margin-bottom: 14px;
+}
+
+.mobile-app-shell .success-icon-wrapper {
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .success-circle {
+  width: 56px;
+  height: 56px;
+  box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12);
+}
+
+.mobile-app-shell .success-circle svg {
+  width: 28px;
+  height: 28px;
+}
+
+.mobile-app-shell .success-glow {
+  display: none;
+}
+
+.mobile-app-shell .success-hero h1 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.mobile-app-shell .success-subtitle {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Compact order number + status cards */
+.mobile-app-shell .order-info-cards {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mobile-app-shell .order-info-card {
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.mobile-app-shell .info-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.mobile-app-shell .info-card-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mobile-app-shell .info-card-label {
+  font-size: 9px;
+  letter-spacing: 0.3px;
+}
+
+.mobile-app-shell .info-card-value {
+  font-size: 15px;
+}
+
+.mobile-app-shell .status-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+}
+
+/* What's Next - hide illustration, compact list */
+.mobile-app-shell .whats-next-card {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.mobile-app-shell .whats-next-illustration {
+  display: none;
+}
+
+.mobile-app-shell .whats-next-card h2 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.mobile-app-shell .whats-next-list {
+  gap: 6px;
+}
+
+.mobile-app-shell .whats-next-list li {
+  font-size: 11px;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.mobile-app-shell .whats-next-list li::before {
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
+/* Full-width compact action buttons */
+.mobile-app-shell .success-action-buttons {
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mobile-app-shell .success-btn {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.mobile-app-shell .success-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Remove promotional trust badges entirely */
+.mobile-app-shell .trust-badges {
+  display: none;
+}
+
+/* Compact order summary */
+.mobile-app-shell .order-summary-section {
+  border-radius: 12px;
+}
+
+.mobile-app-shell .order-summary-toggle {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.mobile-app-shell .toggle-icon {
+  font-size: 16px;
+}
+
+.mobile-app-shell .order-summary-content {
+  padding: 12px 14px;
+}
+
+.mobile-app-shell .summary-items {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mobile-app-shell .summary-item {
+  gap: 8px;
+  font-size: 12px;
+}
+
+.mobile-app-shell .summary-item-name {
+  font-size: 12px;
+}
+
+.mobile-app-shell .summary-item-price {
+  font-size: 12px;
+}
+
+.mobile-app-shell .summary-divider {
+  margin: 8px 0;
+}
+
+.mobile-app-shell .summary-totals {
+  gap: 5px;
+}
+
+.mobile-app-shell .summary-row {
+  font-size: 12px;
+}
+
+.mobile-app-shell .summary-row.summary-grand-total {
+  font-size: 14px;
+  padding-top: 8px;
+}
+
+.mobile-app-shell .summary-row.summary-grand-total span:last-child {
+  font-size: 15px;
+}
+
+/* =========================================
+   MY ACCOUNT - APP ONLY
+   Compact account dashboard for the native
+   app. The mobile variants render dedicated
+   ma-* markup from the shared presentational
+   components; all data, auth, order, address
+   and form logic is unchanged. Website markup
+   is unaffected (mobile prop defaults false).
+========================================= */
+
+/* ---- Profile header card ---- */
+.mobile-app-shell .ma-profile-card {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.mobile-app-shell .ma-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mobile-app-shell .ma-avatar {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f15b29 0%, #ff7a50 100%);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(241, 91, 41, 0.28);
+}
+
+.mobile-app-shell .ma-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-app-shell .ma-profile-info h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-app-shell .ma-profile-line {
+  font-size: 11.5px;
+  color: #64748b;
+  margin: 1px 0;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.mobile-app-shell .ma-profile-email {
+  color: #475569;
+}
+
+.mobile-app-shell .ma-profile-since {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.mobile-app-shell .ma-profile-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mobile-app-shell .ma-btn-outline,
+.mobile-app-shell .ma-btn-primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-btn-outline {
+  background: #ffffff;
+  color: #f15b29;
+  border: 1px solid #f15b29;
+}
+
+.mobile-app-shell .ma-btn-primary {
+  background: #f15b29;
+  color: #ffffff;
+  border: none;
+}
+
+.mobile-app-shell .ma-btn-outline img,
+.mobile-app-shell .ma-btn-primary img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* ---- Account tabs: equal-width, no scroll ---- */
+.mobile-app-shell .ma-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.mobile-app-shell .ma-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: #64748b;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-tab img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.mobile-app-shell .ma-tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-app-shell .ma-tab.active {
+  background: #fff1e8;
+  color: #f15b29;
+}
+
+/* ---- Dashboard stat cards: 2-column grid ---- */
+.mobile-app-shell .ma-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 12px;
+  min-height: 62px;
+}
+
+.mobile-app-shell .ma-stat-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-app-shell .ma-stat-icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.mobile-app-shell .ma-stat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-app-shell .ma-stat-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.15;
+}
+
+.mobile-app-shell .ma-stat-label {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Order cards ---- */
+.mobile-app-shell .ma-order-card {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .ma-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mobile-app-shell .ma-order-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-app-shell .ma-order-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mobile-app-shell .ma-order-date {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.mobile-app-shell .ma-order-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-order-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.mobile-app-shell .ma-order-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+
+.mobile-app-shell .ma-order-total {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-app-shell .ma-order-total-label {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.mobile-app-shell .ma-order-total-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mobile-app-shell .ma-order-advance {
+  font-size: 10px;
+  color: #16a34a;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.mobile-app-shell .ma-order-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.mobile-app-shell .ma-order-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-order-btn-ghost {
+  background: #ffffff;
+  color: #f15b29;
+  border: 1px solid #f15b29;
+}
+
+.mobile-app-shell .ma-order-btn-solid {
+  background: #f15b29;
+  color: #ffffff;
+  border: none;
+}
+
+/* ---- Address cards ---- */
+.mobile-app-shell .ma-address-card {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 12px 14px;
+}
+
+.mobile-app-shell .ma-address-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.mobile-app-shell .ma-address-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mobile-app-shell .ma-address-icon {
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+
+.mobile-app-shell .ma-address-title h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-address-btn {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-address-btn-ghost {
+  background: #ffffff;
+  color: #f15b29;
+  border: 1px solid #f15b29;
+}
+
+.mobile-app-shell .ma-address-btn-solid {
+  background: #f15b29;
+  color: #ffffff;
+  border: none;
+}
+
+.mobile-app-shell .ma-address-body {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.mobile-app-shell .ma-address-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 4px 0;
+}
+
+.mobile-app-shell .ma-address-line {
+  margin: 2px 0;
+  word-break: break-word;
+}
+
+.mobile-app-shell .ma-address-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px;
+  color: #94a3b8;
+  font-size: 12.5px;
+}
+
+.mobile-app-shell .ma-address-empty p {
+  margin: 0 0 10px 0;
+}
+
+.mobile-app-shell .ma-address-form-wrap {
+  margin-top: 4px;
+}
+
+/* ---- Address / profile edit forms (inline styles overridden) ---- */
+.mobile-app-shell .ma-address-form label,
+.mobile-app-shell .ma-profile-form label {
+  font-size: 11.5px !important;
+  margin-bottom: 4px !important;
+}
+
+.mobile-app-shell .ma-address-form input,
+.mobile-app-shell .ma-profile-form input {
+  padding: 9px 11px !important;
+  font-size: 13.5px !important;
+  border-radius: 8px !important;
+}
+
+.mobile-app-shell .ma-address-form > div,
+.mobile-app-shell .ma-profile-form > div {
+  margin-bottom: 10px !important;
+}
+
+.mobile-app-shell .ma-address-form > div:last-of-type,
+.mobile-app-shell .ma-profile-form > div:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+.mobile-app-shell .ma-address-form button,
+.mobile-app-shell .ma-profile-form button {
+  flex: 1;
+  height: 40px;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+}
+
+.mobile-app-shell .ma-profile-form button[type="submit"] {
+  height: 44px;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+/* ---- Orders pagination ---- */
+.mobile-app-shell .ma-pagination {
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin-top: 12px !important;
+  padding: 10px 12px !important;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+}
+
+.mobile-app-shell .ma-pagination button {
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+  min-width: 36px !important;
+  height: 34px;
+}
+
+.mobile-app-shell .ma-pagination span {
+  font-size: 11px !important;
+  margin-left: 4px !important;
+  width: 100%;
+  text-align: center;
+}
+
+/* =========================================
+   WELCOME SCREEN - APP ONLY
+   The welcome page has no bottom nav or footer,
+   so the shell drops its bottom padding there.
+========================================= */
+
+.mobile-app-shell--welcome {
+  padding-bottom: 0;
+}
+
+/* =========================================
+   MURASUMAN (BrandAnnouncer) - APP ONLY
+   The floating assistant is shared with the
+   website; only its resting position is lifted
+   above the app bottom navigation on regular
+   pages. On the welcome screen (no bottom nav)
+   it keeps the default bottom-right resting
+   position. Intro/play phases stay centred.
+========================================= */
+
+.mobile-app-shell:not(.mobile-app-shell--welcome) .ba--phase-rest {
+  top: calc(100vh - 68px - env(safe-area-inset-bottom) - 16px - var(--ba-rest-size));
+}
+
+/* =========================================
+   POLICY PAGES - APP ONLY
+   Applies to /privacy-policy, /terms,
+   /replacement-policy, /cancellation-policy
+   and /delete-account inside the app shell.
+   Website and mobile-browser layouts are
+   unaffected (all rules scoped to
+   .mobile-app-shell). Hero/TOC/card hooks
+   come from the shared components.
+========================================= */
+
+/* --- Compact hero: less vertical space, tighter type --- */
+.mobile-app-shell .policy-hero,
+.mobile-app-shell .delreq-hero {
+  padding: 30px 16px !important;
+}
+
+.mobile-app-shell .policy-hero h1,
+.mobile-app-shell .delreq-hero h1 {
+  font-size: 27px !important;
+  line-height: 1.25 !important;
+  margin: 0 0 10px 0 !important;
+}
+
+.mobile-app-shell .policy-hero p,
+.mobile-app-shell .delreq-hero p {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+.mobile-app-shell .policy-hero > div > span,
+.mobile-app-shell .delreq-hero > div > span {
+  font-size: 11px !important;
+  letter-spacing: 1px !important;
+  padding: 5px 14px !important;
+  margin-bottom: 12px !important;
+}
+
+/* --- Contents navigation: sidebar becomes a compact
+       horizontally scrollable chip row on phones --- */
+.mobile-app-shell .privacy-toc,
+.mobile-app-shell .terms-toc,
+.mobile-app-shell .replacement-toc,
+.mobile-app-shell .cancellation-toc {
+  width: 100% !important;
+  position: static !important;
+  top: auto !important;
+  padding: 14px !important;
+  border-radius: 14px !important;
+  margin-bottom: 18px !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
+}
+
+.mobile-app-shell .privacy-toc h3,
+.mobile-app-shell .terms-toc h3,
+.mobile-app-shell .replacement-toc h3,
+.mobile-app-shell .cancellation-toc h3 {
+  font-size: 12px !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 8px !important;
+}
+
+.mobile-app-shell .privacy-toc nav,
+.mobile-app-shell .terms-toc nav,
+.mobile-app-shell .replacement-toc nav,
+.mobile-app-shell .cancellation-toc nav {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  gap: 8px !important;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.mobile-app-shell .privacy-toc nav::-webkit-scrollbar,
+.mobile-app-shell .terms-toc nav::-webkit-scrollbar,
+.mobile-app-shell .replacement-toc nav::-webkit-scrollbar,
+.mobile-app-shell .cancellation-toc nav::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-app-shell .privacy-toc-link,
+.mobile-app-shell .terms-toc-link,
+.mobile-app-shell .replacement-toc-link,
+.mobile-app-shell .cancellation-toc-link {
+  width: auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+}
+
+.mobile-app-shell .privacy-toc-link span,
+.mobile-app-shell .terms-toc-link span,
+.mobile-app-shell .replacement-toc-link span,
+.mobile-app-shell .cancellation-toc-link span {
+  min-width: 18px !important;
+  height: 18px !important;
+  font-size: 10px !important;
+}
+
+/* --- Section cards: tighter padding, readable type,
+       safe text wrapping, anchor offset for the
+       sticky header --- */
+.mobile-app-shell .privacy-section-card,
+.mobile-app-shell .terms-section-card,
+.mobile-app-shell .replacement-section-card,
+.mobile-app-shell .cancellation-section-card {
+  scroll-margin-top: 130px;
+  overflow-wrap: break-word;
+}
+
+.mobile-app-shell .privacy-section-card > button,
+.mobile-app-shell .terms-section-card > button,
+.mobile-app-shell .replacement-section-card > button,
+.mobile-app-shell .cancellation-section-card > button {
+  padding: 15px 16px !important;
+  gap: 12px !important;
+}
+
+.mobile-app-shell .privacy-section-card > button > div:first-child,
+.mobile-app-shell .terms-section-card > button > div:first-child,
+.mobile-app-shell .replacement-section-card > button > div:first-child,
+.mobile-app-shell .cancellation-section-card > button > div:first-child {
+  gap: 10px !important;
+}
+
+.mobile-app-shell .privacy-section-card > button > div:first-child > div:first-child,
+.mobile-app-shell .terms-section-card > button > div:first-child > div:first-child,
+.mobile-app-shell .replacement-section-card > button > div:first-child > div:first-child,
+.mobile-app-shell .cancellation-section-card > button > div:first-child > div:first-child {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+}
+
+.mobile-app-shell .privacy-section-card > button > div:first-child > div:first-child img,
+.mobile-app-shell .terms-section-card > button > div:first-child > div:first-child img,
+.mobile-app-shell .replacement-section-card > button > div:first-child > div:first-child img,
+.mobile-app-shell .cancellation-section-card > button > div:first-child > div:first-child img {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.mobile-app-shell .privacy-section-card > button h3,
+.mobile-app-shell .terms-section-card > button h3,
+.mobile-app-shell .replacement-section-card > button h3,
+.mobile-app-shell .cancellation-section-card > button h3 {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+
+.mobile-app-shell .privacy-section-card > div,
+.mobile-app-shell .terms-section-card > div,
+.mobile-app-shell .replacement-section-card > div,
+.mobile-app-shell .cancellation-section-card > div {
+  padding: 0 16px 16px !important;
+}
+
+.mobile-app-shell .privacy-section-card p,
+.mobile-app-shell .terms-section-card p,
+.mobile-app-shell .replacement-section-card p,
+.mobile-app-shell .cancellation-section-card p {
+  font-size: 14.5px !important;
+  line-height: 1.75 !important;
+}
+
+/* --- Intro alert + CTA footer box: comfortable mobile padding --- */
+.mobile-app-shell .privacy-layout,
+.mobile-app-shell .terms-layout,
+.mobile-app-shell .replacement-layout,
+.mobile-app-shell .cancellation-layout {
+  flex-direction: column !important;
+}
+
+/* --- Delete Account page --- */
+.mobile-app-shell .delreq-wrap {
+  padding: 20px 14px calc(90px + env(safe-area-inset-bottom)) !important;
+}
+
+.mobile-app-shell .delreq-card {
+  padding: 20px !important;
+  border-radius: 14px !important;
+  overflow-wrap: break-word;
+}
+
+.mobile-app-shell .delreq-card h2 {
+  font-size: 18px !important;
+}
+
+.mobile-app-shell .delreq-card h3 {
+  font-size: 15px !important;
+}
+
+.mobile-app-shell .delreq-card ul {
+  padding-left: 18px !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+}
+
+.mobile-app-shell .delreq-card p {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+
+.mobile-app-shell .delreq-input {
+  font-size: 16px !important; /* prevents iOS zoom-on-focus */
+}
+
+/* =========================================
+   BOOK A SERVICE - APP ONLY
+   The app renders BookService with
+   mobileApp: promo hero and "Why choose"
+   aside are removed, the booking form sits
+   directly below the mobile header.
+========================================= */
+
+.mobile-app-shell .sn-booking-page--mobile {
+  min-height: 0;
+  padding: 8px 12px calc(40px + env(safe-area-inset-bottom));
+  background: #f8fafc;
+}
+
+.mobile-app-shell .sn-booking-mobile-title {
+  margin: 4px 2px 14px;
+}
+
+.mobile-app-shell .sn-booking-mobile-title h1 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 4px;
+}
+
+.mobile-app-shell .sn-booking-mobile-title p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-form-card {
+  padding: 18px 16px;
+  border-radius: 16px;
+}
+
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-form-card h2 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-form-grid {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-field input,
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-field select,
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-field textarea {
+  font-size: 16px; /* prevents iOS zoom-on-focus */
+  padding: 12px;
+}
+
+.mobile-app-shell .sn-booking-page--mobile .sn-booking-submit {
+  margin-top: 18px;
+  padding: 15px;
+  font-size: 16px;
+  border-radius: 12px;
+}

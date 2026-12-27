@@ -159,10 +159,8 @@ const ProductDetail = () => {
       setProduct(cachedProduct.product);
       setLoading(false);
       setError('');
-      setFadeIn(false);
     } else {
       setLoading(true);
-      setFadeIn(false);
       setProduct(null);
       setError('');
     }
@@ -173,7 +171,6 @@ const ProductDetail = () => {
       setProduct(data);
       setLoading(false);
       setError('');
-      setFadeIn(false);
     } catch (err) {
       console.error('Error fetching product:', err);
       const fallback = productCache.get(Number(id));

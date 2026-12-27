@@ -1,6 +1,6 @@
 import React from 'react';
 
-const AccountHeader = ({ user, onEditProfile, onLogout }) => {
+const AccountHeader = ({ user, onEditProfile, onLogout, mobile = false }) => {
   const isPlaceholderEmail = (email) => {
     if (!email || typeof email !== 'string') return true;
     const lower = email.toLowerCase();
@@ -23,6 +23,39 @@ const AccountHeader = ({ user, onEditProfile, onLogout }) => {
         month: 'long'
       })
     : 'Not available';
+
+  const displayName = `${user?.first_name || user?.name || 'Guest'} ${user?.last_name || ''}`.trim();
+
+  // Compact profile card for the native app
+  if (mobile) {
+    return (
+      <div className="ma-profile-card">
+        <div className="ma-profile-top">
+          <div className="ma-avatar">{getInitials(user?.first_name, user?.last_name)}</div>
+          <div className="ma-profile-info">
+            <h2>{displayName}</h2>
+            {isPlaceholderEmail(user?.email) ? (
+              <p className="ma-profile-line">✉️ Not Specified</p>
+            ) : (
+              <p className="ma-profile-line ma-profile-email">✉️ {user.email}</p>
+            )}
+            {user?.billing_phone && (
+              <p className="ma-profile-line">📞 {user.billing_phone}</p>
+            )}
+            <p className="ma-profile-line ma-profile-since">📅 Member since {memberSince}</p>
+          </div>
+        </div>
+        <div className="ma-profile-actions">
+          <button type="button" className="ma-btn-outline" onClick={onEditProfile}>
+            <img src="/images/pencil.webp" alt="" /> Edit Profile
+          </button>
+          <button type="button" className="ma-btn-primary" onClick={onLogout}>
+            <img src="/images/door.webp" alt="" /> Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{

@@ -9,7 +9,7 @@ import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { cart, removeFromCart, updateQuantity, getCartTotal, getCartCount, getGstAmount, getShippingCharge, getGrandTotal } = useCartStore();
+  const { cart, removeFromCart, updateQuantity, getCartTotal, getCartCount, getShippingCharge, getGrandTotal } = useCartStore();
   const { isAuthenticated } = useUserStore();
   const { isRequired, acknowledged, setAcknowledged } = useAdvancePayment(cart, getGrandTotal);
   const [selectedItems, setSelectedItems] = useState([]);
@@ -207,11 +207,6 @@ const Cart = () => {
               </div>
               
               <div className="cart-totals-row">
-                <span className="totals-label">GST (18%)</span>
-                <span className="totals-value">₹{getGstAmount().toFixed(2)}</span>
-              </div>
-              
-              <div className="cart-totals-row">
                 <span className="totals-label">Shipping</span>
                 <span className="totals-value">{getShippingCharge() === 0 ? 'Free' : `₹${getShippingCharge().toFixed(2)}`}</span>
               </div>
@@ -220,6 +215,10 @@ const Cart = () => {
                 <span className="totals-label grand-total-label">Grand Total</span>
                 <span className="totals-value grand-total-value">₹{getGrandTotal().toFixed(2)}</span>
               </div>
+
+              <p style={{ fontSize: '12px', color: '#64748b', textAlign: 'center', margin: '8px 0 0 0' }}>
+                All prices are inclusive of GST.
+              </p>
 
               {isRequired && (
                 <AdvancePaymentNotice

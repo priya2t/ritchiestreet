@@ -163,7 +163,7 @@ const ReplacementPolicy = () => {
       `}</style>
 
       {/* Hero Banner */}
-      <section style={{
+      <section className="policy-hero" style={{
         background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #111827 100%)',
         padding: '60px 20px',
         position: 'relative',

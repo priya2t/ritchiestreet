@@ -23,9 +23,11 @@ const OrderSuccess = () => {
           total: parseFloat(item.total) || 0
         })) || [];
         const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-        const gst = subtotal * 0.18;
+        const gst = 0;
         const shipping = subtotal >= 1000 ? 0 : 50;
-        const grandTotal = subtotal + gst + shipping;
+        // Prefer the actual WooCommerce order total (authoritative charged amount)
+        const wcTotal = parseFloat(orderFromState.total);
+        const grandTotal = !isNaN(wcTotal) && wcTotal > 0 ? wcTotal : subtotal + shipping;
 
         // Check for advance payment in order meta
         const advancePaymentAccepted = orderFromState.advance_payment_accepted === 'yes' ||
@@ -84,7 +86,6 @@ const OrderSuccess = () => {
   };
 
   const subtotal = orderSummary ? parseFloat(orderSummary.subtotal) : 0;
-  const gst = orderSummary ? parseFloat(orderSummary.gst) : 0;
   const shipping = orderSummary ? parseFloat(orderSummary.shipping) : 0;
   const grandTotal = orderSummary ? parseFloat(orderSummary.grandTotal) : 0;
 
@@ -288,10 +289,6 @@ const OrderSuccess = () => {
                       {orderSummary?.hasExactBreakdown !== false && (
                         <>
                           <div className="summary-row">
-                            <span>GST (18%)</span>
-                            <span>{formatPrice(gst)}</span>
-                          </div>
-                          <div className="summary-row">
                             <span>Shipping</span>
                             <span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
                           </div>
@@ -301,6 +298,9 @@ const OrderSuccess = () => {
                         <span>Grand Total</span>
                         <span>{formatPrice(grandTotal)}</span>
                       </div>
+                      <p style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', margin: '8px 0 0 0' }}>
+                        All prices are inclusive of GST.
+                      </p>
                     </div>
                   </>
                 ) : (

@@ -10,8 +10,12 @@ import { useUserStore } from './api/userStore';
 
 import IOSAppShell from './ios/IOSAppShell';
 import IOSCategories from './ios/IOSCategories';
-
+import MobileAppShell from './mobile/MobileAppShell';
+import MobileHome from './mobile/MobileHome';
+import MobileProducts from './mobile/MobileProducts';
+import MobileCart from './mobile/MobileCart';
 const WelcomePage = React.lazy(() => import('./components/WelcomePage'));
+const MobileWelcome = React.lazy(() => import('./mobile/MobileWelcome'));
 const Home = React.lazy(() => import('./api/Home'));
 const ProductsPage = React.lazy(() => import('./api/ProductsPage'));
 const ProductDetail = React.lazy(() => import('./api/ProductDetail'));
@@ -27,6 +31,7 @@ const Services = React.lazy(() => import('./components/Services'));
 const Terms = React.lazy(() => import('./components/Terms'));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy'));
 const ReplacementPolicy = React.lazy(() => import('./components/ReplacementPolicy'));
+const CancellationPolicy = React.lazy(() => import('./components/CancellationPolicy'));
 const DeleteAccount = React.lazy(() => import('./components/DeleteAccount'));
 const CategoryProducts = React.lazy(() => import('./api/CategoryProducts'));
 const SearchResults = React.lazy(() => import('./api/SearchResults'));
@@ -61,11 +66,34 @@ const isIOSApp =
   (Capacitor.isNativePlatform() &&
     Capacitor.getPlatform() === 'ios') ||
   isIOSPreview;
+// Detect Android TWA using its dedicated launch parameter.
+const isAndroidApp = (() => {
+  const params = new URLSearchParams(window.location.search);
 
+  if (params.get('rsapp') === '1') {
+    sessionStorage.setItem('rsapp', '1');
+    return true;
+  }
+
+  return sessionStorage.getItem('rsapp') === '1';
+})();
+
+// Capacitor.isNativePlatform() covers both iOS and Android native shells.
+// The rsapp/iosPreview params remain as fallbacks for TWA/preview launches.
+const isMobileApp = isIOSApp || isAndroidApp || Capacitor.isNativePlatform();
   // Initialize authentication state on app load
   useEffect(() => {
     initAuth();
   }, [initAuth]);
+
+  // App-only document class: lets mobile-app.css relax the global
+  // html/body overflow-x rule (which breaks position:sticky) without
+  // touching the normal website.
+  useEffect(() => {
+    if (!isMobileApp) return undefined;
+    document.documentElement.classList.add('rs-app-mode');
+    return () => document.documentElement.classList.remove('rs-app-mode');
+  }, [isMobileApp]);
 
   // Disable right-click context menu and drag-save on images only
   useEffect(() => {
@@ -100,11 +128,11 @@ const isIOSApp =
     <Router basename="/" useTransitions>
 
       {/* Existing website header - hidden only in native iOS */}
-      {!isIOSApp && <Header />}
+      {!isMobileApp && <Header />}
 
       {/* Native iOS app shell */}
-      {isIOSApp && (
-        <IOSAppShell>
+     {isMobileApp && (
+        <MobileAppShell>
           <Suspense
             fallback={
               <div className="page-loader" aria-live="polite">
@@ -114,13 +142,8 @@ const isIOSApp =
           >
             <Routes>
               <Route
-                path="/"
-                element={<Navigate to="/shop" replace />}
-              />
-
-              <Route
                 path="/shop"
-                element={<Home onPriceCompare={handlePriceCompare} />}
+                element={<MobileHome onPriceCompare={handlePriceCompare} />}
               />
 
               <Route
@@ -129,17 +152,22 @@ const isIOSApp =
               />
 
               <Route
+                path="/categories"
+                element={<Navigate to="/ios-categories" replace />}
+              />
+
+              <Route
                 path="/products"
-                element={<ProductsPage onPriceCompare={handlePriceCompare} />}
+                element={<MobileProducts onPriceCompare={handlePriceCompare} />}
               />
 
               <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/cart" element={<MobileCart />} />
+              <Route path="/checkout" element={<Checkout mobileApp />} />
               <Route path="/order-success/:orderId" element={<OrderSuccess />} />
               <Route path="/login" element={<ExistingUserLogin />} />
               <Route path="/register" element={<ExistingUserRegister />} />
-              <Route path="/my-account" element={<MyAccount />} />
+              <Route path="/my-account" element={<MyAccount mobileApp />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/services" element={<Services />} />
@@ -150,6 +178,7 @@ const isIOSApp =
                 element={<Navigate to="/privacy-policy" replace />}
               />
               <Route path="/replacement-policy" element={<ReplacementPolicy />} />
+              <Route path="/cancellation-policy" element={<CancellationPolicy />} />
               <Route path="/delete-account" element={<DeleteAccount />} />
 
               <Route
@@ -162,20 +191,34 @@ const isIOSApp =
                 element={<SearchResults onPriceCompare={handlePriceCompare} />}
               />
 
-              <Route path="/book-service" element={<BookService />} />
+              <Route path="/book-service" element={<BookService mobileApp />} />
               <Route path="/service-engineer-registration" element={<EngineerRegistration />} />
               <Route path="/engineer-login" element={<EngineerLogin />} />
               <Route path="/engineer-activate" element={<EngineerActivate />} />
               <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
 
-              <Route path="*" element={<Navigate to="/shop" replace />} />
+              <Route
+  path="/"
+  element={
+    <Navigate
+      to={
+        localStorage.getItem('rs_app_welcome_seen_v1') === '1'
+          ? (localStorage.getItem('rs_app_welcome_dest_v1') || '/shop')
+          : '/app-welcome'
+      }
+      replace
+    />
+  }
+/>
+
+<Route path="/app-welcome" element={<MobileWelcome />} />
             </Routes>
           </Suspense>
-        </IOSAppShell>
+        </MobileAppShell>
       )}
 
       {/* Original website layout - completely preserved */}
-      {!isIOSApp && (
+      {!isMobileApp && (
         <>
           <Suspense
             fallback={
@@ -202,6 +245,7 @@ const isIOSApp =
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
               <Route path="/replacement-policy" element={<ReplacementPolicy />} />
+              <Route path="/cancellation-policy" element={<CancellationPolicy />} />
               <Route path="/delete-account" element={<DeleteAccount />} />
               <Route path="/category/:slug" element={<CategoryProducts onPriceCompare={handlePriceCompare} />} />
               <Route path="/search" element={<SearchResults onPriceCompare={handlePriceCompare} />} />
