@@ -334,8 +334,6 @@ useEffect(() => {
             { to: '/about', label: 'About Us' },
             { to: '/book-service', label: 'Book a Service' },
             { dropdown: 'engineer' },
-            { to: '/contact', label: 'Contact Us' },
-            { to: '/terms', label: 'Terms & Conditions' },
           ].map((item) => {
             if (item.dropdown === 'engineer') {
               const engineerActive = location.pathname.startsWith('/engineer') || location.pathname === '/service-engineer-registration';

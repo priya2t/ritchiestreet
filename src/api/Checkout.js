@@ -8,9 +8,9 @@ import { useAdvancePayment } from '../hooks/useAdvancePayment';
 import AdvancePaymentSuccess from '../components/AdvancePaymentSuccess';
 import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 
-const Checkout = () => {
+const Checkout = ({ mobileApp = false }) => {
   const navigate = useNavigate();
-  const { cart, getCartTotal, getCartCount, clearCart, getGstAmount, getShippingCharge, getGrandTotal } = useCartStore();
+  const { cart, getCartTotal, getCartCount, clearCart, getShippingCharge, getGrandTotal } = useCartStore();
   const { user, isAuthenticated, isAuthInitialized } = useUserStore();
   const { isRequired, acknowledged, isReady, acceptance } = useAdvancePayment(cart, getGrandTotal);
   const [billingForm, setBillingForm] = useState({
@@ -283,7 +283,7 @@ const Checkout = () => {
         })),
         advancePayment: acceptance,
         subtotal: getCartTotal(),
-        gst: getGstAmount(),
+        gst: 0,
         shipping: getShippingCharge(),
         grandTotal: getGrandTotal()
       };
@@ -350,12 +350,12 @@ const Checkout = () => {
             <div className="progress-line"></div>
             <div className="progress-step active">
               <span className="step-icon">2</span>
-              <span className="step-label">Checkout</span>
+              <span className="step-label">{mobileApp ? 'Address' : 'Checkout'}</span>
             </div>
             <div className="progress-line"></div>
             <div className="progress-step">
               <span className="step-icon">3</span>
-              <span className="step-label">Confirmation</span>
+              <span className="step-label">{mobileApp ? 'Payment' : 'Confirmation'}</span>
             </div>
           </div>
         </div>
@@ -628,9 +628,23 @@ const Checkout = () => {
                 </div>
               )}
 
-              <button type="submit" className="place-order-btn" disabled={loading || !serviceArea.isAvailable}>
-                {loading ? 'Processing...' : 'Place Order Securely'}
-              </button>
+              {!mobileApp && (
+                <button type="submit" className="place-order-btn" disabled={loading || !serviceArea.isAvailable}>
+                  {loading ? 'Processing...' : 'Place Order Securely'}
+                </button>
+              )}
+
+              {mobileApp && (
+                <div className="checkout-sticky-bar">
+                  <div className="checkout-sticky-info">
+                    <span className="checkout-sticky-label">Grand Total</span>
+                    <span className="checkout-sticky-amount">₹{getGrandTotal().toFixed(2)}</span>
+                  </div>
+                  <button type="submit" className="checkout-sticky-btn" disabled={loading || !serviceArea.isAvailable}>
+                    {loading ? 'Processing...' : 'PLACE ORDER'}
+                  </button>
+                </div>
+              )}
 
               <p style={{
                 fontSize: '13px', color: '#64748b', textAlign: 'center',
@@ -676,10 +690,6 @@ const Checkout = () => {
                     <span>Subtotal</span>
                     <span>₹{getCartTotal().toFixed(2)}</span>
                   </div>
-                  <div className="total-row">
-                    <span>GST (18%)</span>
-                    <span>₹{getGstAmount().toFixed(2)}</span>
-                  </div>
                   <div className="total-row shipping-row">
                     <span>Shipping</span>
                     <span>{getShippingCharge() === 0 ? 'Free' : `₹${getShippingCharge().toFixed(2)}`}</span>
@@ -692,6 +702,10 @@ const Checkout = () => {
                   <span>Grand Total</span>
                   <span>₹{getGrandTotal().toFixed(2)}</span>
                 </div>
+
+                <p style={{ fontSize: '12px', color: '#64748b', textAlign: 'center', margin: '10px 0 0 0' }}>
+                  All prices are inclusive of GST.
+                </p>
               </div>
             </div>
 

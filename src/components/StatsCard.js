@@ -1,11 +1,27 @@
 import React from 'react';
 
-const StatsCard = ({ icon, label, value, color = '#f15b29' }) => {
+const StatsCard = ({ icon, label, value, color = '#f15b29', mobile = false }) => {
   const isImagePath = typeof icon === 'string' && (icon.startsWith('/') || icon.startsWith('http'));
 
   const renderIcon = (size) => isImagePath
     ? <img src={icon} alt={label} style={{ width: size, height: size, objectFit: 'contain' }} />
     : <span style={{ fontSize: size }}>{icon}</span>;
+
+  // Compact card for the native app
+  if (mobile) {
+    return (
+      <div className="ma-stat-card">
+        <div className="ma-stat-icon" style={{ backgroundColor: `${color}15` }}>
+          {renderIcon('18px')}
+        </div>
+        <div className="ma-stat-info">
+          <span className="ma-stat-value">{value}</span>
+          <span className="ma-stat-label">{label}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{
       backgroundColor: '#ffffff',

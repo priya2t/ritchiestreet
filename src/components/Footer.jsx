@@ -146,6 +146,7 @@ const Footer = () => {
               <h4 className="rs-footer-heading">Customer Service</h4>
               <ul className="rs-footer-links">
                 
+                <li><Link to="/cancellation-policy" onClick={scrollToTop}>Cancellation Policy</Link></li>
                 <li><Link to="/replacement-policy" onClick={scrollToTop}>Replacement Policy</Link></li>
                 <li><Link to="/terms" onClick={scrollToTop}>Terms &amp; Conditions</Link></li>
                 <li><Link to="/privacy-policy" onClick={scrollToTop}>Privacy Policy</Link></li>

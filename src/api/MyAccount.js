@@ -14,7 +14,7 @@ const isChennaiCity = (city) => {
   return city.trim().toLowerCase() === 'chennai';
 };
 
-const MyAccount = () => {
+const MyAccount = ({ mobileApp = false }) => {
   const navigate = useNavigate();
   const { user, isAuthenticated, isAuthInitialized, logout, setUser } = useUserStore();
   const [orders, setOrders] = useState([]);
@@ -485,7 +485,7 @@ const MyAccount = () => {
       <main style={{
         backgroundColor: '#f8fafc',
         minHeight: '100vh',
-        padding: '40px 20px'
+        padding: mobileApp ? '12px 12px 30px' : '40px 20px'
       }}>
         <div style={{
           maxWidth: '1200px',
@@ -496,6 +496,7 @@ const MyAccount = () => {
             user={user}
             onEditProfile={() => setActiveTab('profile')}
             onLogout={handleLogout}
+            mobile={mobileApp}
           />
 
           {/* Message Banner */}
@@ -518,7 +519,7 @@ const MyAccount = () => {
           )}
 
           {/* Account Tabs */}
-          <AccountTabs activeTab={activeTab} onTabChange={setActiveTab} />
+          <AccountTabs activeTab={activeTab} onTabChange={setActiveTab} mobile={mobileApp} />
 
           {/* Dashboard Tab */}
           {activeTab === 'dashboard' && (
@@ -526,64 +527,69 @@ const MyAccount = () => {
               {/* Stats Cards */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '20px',
-                marginBottom: '32px'
+                gridTemplateColumns: mobileApp ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: mobileApp ? '10px' : '20px',
+                marginBottom: mobileApp ? '14px' : '32px'
               }}>
                 <StatsCard 
                   icon="/images/parcel.webp" 
                   label="Total Orders" 
                   value={orders.length}
                   color="#f15b29"
+                  mobile={mobileApp}
                 />
                 <StatsCard 
                   icon="/images/sandclock.webp" 
                   label="Pending Orders" 
                   value={orders.filter(o => o.status === 'pending').length}
                   color="#f15b29"
+                  mobile={mobileApp}
                 />
                 <StatsCard 
                   icon="/images/tick.webp" 
                   label="Completed Orders" 
                   value={orders.filter(o => o.status === 'completed').length}
                   color="#16a34a"
+                  mobile={mobileApp}
                 />
                 <StatsCard 
                   icon="/images/location.webp" 
                   label="Saved Addresses" 
                   value={(user?.billing_address_1 ? 1 : 0) + (user?.shipping_address_1 ? 1 : 0)}
                   color="#2563eb"
+                  mobile={mobileApp}
                 />
               </div>
 
               {/* Recent Orders */}
               <div style={{
                 backgroundColor: '#ffffff',
-                borderRadius: '16px',
+                borderRadius: mobileApp ? '14px' : '16px',
                 boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
-                padding: '24px',
-                marginBottom: '24px'
+                padding: mobileApp ? '14px' : '24px',
+                marginBottom: mobileApp ? '12px' : '24px'
               }}>
                 <h3 style={{
-                  fontSize: '20px',
+                  fontSize: mobileApp ? '15px' : '20px',
                   fontWeight: '600',
                   color: '#111827',
-                  margin: '0 0 20px 0'
+                  margin: mobileApp ? '0 0 12px 0' : '0 0 20px 0'
                 }}>
                   Recent Orders
                 </h3>
                 {loading ? (
                   <div style={{
                     textAlign: 'center',
-                    padding: '40px',
-                    color: '#64748b'
+                    padding: mobileApp ? '24px' : '40px',
+                    color: '#64748b',
+                    fontSize: mobileApp ? '13px' : 'inherit'
                   }}>
                     Loading orders...
                   </div>
                 ) : orders.length > 0 ? (
                   <div>
                     {orders.slice(0, 5).map(order => (
-                      <OrderCard key={order.id} order={order} />
+                      <OrderCard key={order.id} order={order} mobile={mobileApp} />
                     ))}
 
                     {orders.length > 5 && (
@@ -593,13 +599,13 @@ const MyAccount = () => {
                           setCurrentPage(1);
                         }}
                         style={{
-                          marginTop: '16px',
-                          padding: '12px 24px',
+                          marginTop: mobileApp ? '12px' : '16px',
+                          padding: mobileApp ? '10px 12px' : '12px 24px',
                           backgroundColor: '#ffffff',
                           color: '#f15b29',
                           border: '1px solid #f15b29',
                           borderRadius: '8px',
-                          fontSize: '14px',
+                          fontSize: mobileApp ? '13px' : '14px',
                           fontWeight: '600',
                           cursor: 'pointer',
                           transition: 'all 0.3s ease',
@@ -613,18 +619,18 @@ const MyAccount = () => {
                 ) : (
                   <div style={{
                     textAlign: 'center',
-                    padding: '60px 20px',
+                    padding: mobileApp ? '36px 16px' : '60px 20px',
                     color: '#94a3b8'
                   }}>
                     <span style={{ fontSize: '64px', display: 'block', marginBottom: '16px' }}>
                       <img
                         src='/images/parcel.webp'
                         alt='No orders'
-                        style={{ width: '64px', height: '64px', objectFit: 'contain' }}
+                        style={{ width: mobileApp ? '44px' : '64px', height: mobileApp ? '44px' : '64px', objectFit: 'contain' }}
                       />
                     </span>
                     <p style={{
-                      fontSize: '16px',
+                      fontSize: mobileApp ? '14px' : '16px',
                       margin: '0 0 16px 0'
                     }}>
                       No orders yet
@@ -632,12 +638,12 @@ const MyAccount = () => {
                     <button
                       onClick={() => navigate('/products')}
                       style={{
-                        padding: '12px 24px',
+                        padding: mobileApp ? '10px 18px' : '12px 24px',
                         backgroundColor: '#f15b29',
                         color: '#ffffff',
                         border: 'none',
                         borderRadius: '8px',
-                        fontSize: '14px',
+                        fontSize: mobileApp ? '13px' : '14px',
                         fontWeight: '600',
                         cursor: 'pointer',
                         transition: 'all 0.3s ease'
@@ -655,30 +661,31 @@ const MyAccount = () => {
           {activeTab === 'orders' && (
             <div>
               <h3 style={{
-                fontSize: '20px',
+                fontSize: mobileApp ? '15px' : '20px',
                 fontWeight: '600',
                 color: '#111827',
-                margin: '0 0 20px 0'
+                margin: mobileApp ? '0 0 12px 0' : '0 0 20px 0'
               }}>
                 All Orders
               </h3>
               {loading ? (
                 <div style={{
                   textAlign: 'center',
-                  padding: '40px',
-                  color: '#64748b'
+                  padding: mobileApp ? '32px' : '40px',
+                  color: '#64748b',
+                  fontSize: mobileApp ? '13px' : 'inherit'
                 }}>
                   Loading orders...
                 </div>
               ) : orders.length > 0 ? (
                 <div>
                   {currentOrders.map(order => (
-                    <OrderCard key={order.id} order={order} />
+                    <OrderCard key={order.id} order={order} mobile={mobileApp} />
                   ))}
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div style={{
+                    <div className={mobileApp ? 'ma-pagination' : undefined} style={{
                       display: 'flex',
                       justifyContent: 'center',
                       alignItems: 'center',
@@ -756,18 +763,18 @@ const MyAccount = () => {
               ) : (
                 <div style={{
                   textAlign: 'center',
-                  padding: '60px 20px',
+                  padding: mobileApp ? '36px 16px' : '60px 20px',
                   color: '#94a3b8'
                 }}>
                   <span style={{ fontSize: '64px', display: 'block', marginBottom: '16px' }}>
                     <img
                       src='/images/parcel.webp'
                       alt='No orders'
-                      style={{ width: '64px', height: '64px', objectFit: 'contain' }}
+                      style={{ width: mobileApp ? '44px' : '64px', height: mobileApp ? '44px' : '64px', objectFit: 'contain' }}
                     />
                   </span>
                   <p style={{
-                    fontSize: '16px',
+                    fontSize: mobileApp ? '14px' : '16px',
                     margin: '0 0 16px 0'
                   }}>
                     No orders yet
@@ -775,12 +782,12 @@ const MyAccount = () => {
                   <button
                     onClick={() => navigate('/products')}
                     style={{
-                      padding: '12px 24px',
+                      padding: mobileApp ? '10px 18px' : '12px 24px',
                       backgroundColor: '#f15b29',
                       color: '#ffffff',
                       border: 'none',
                       borderRadius: '8px',
-                      fontSize: '14px',
+                      fontSize: mobileApp ? '13px' : '14px',
                       fontWeight: '600',
                       cursor: 'pointer',
                       transition: 'all 0.3s ease'
@@ -797,20 +804,21 @@ const MyAccount = () => {
           {activeTab === 'addresses' && (
             <div>
               <h3 style={{
-                fontSize: '20px',
+                fontSize: mobileApp ? '15px' : '20px',
                 fontWeight: '600',
                 color: '#111827',
-                margin: '0 0 20px 0'
+                margin: mobileApp ? '0 0 12px 0' : '0 0 20px 0'
               }}>
                 Manage Addresses
               </h3>
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-                gap: '24px'
+                gridTemplateColumns: mobileApp ? '1fr' : 'repeat(auto-fit, minmax(350px, 1fr))',
+                gap: mobileApp ? '12px' : '24px'
               }}>
                 <AddressCard
                   title="Billing Address"
+                  mobile={mobileApp}
                   type="billing"
                   address={{
                     first_name: user?.first_name,
@@ -828,7 +836,7 @@ const MyAccount = () => {
                   onEdit={handleBillingEdit}
                   onAdd={handleBillingEdit}
                 >
-                  <form onSubmit={handleBillingSubmit} style={{ marginTop: '15px' }}>
+                  <form onSubmit={handleBillingSubmit} className={mobileApp ? 'ma-address-form' : undefined} style={{ marginTop: '15px' }}>
                     <div style={{ marginBottom: '12px' }}>
                       <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', fontWeight: '500', color: '#374151' }}>First Name *</label>
                       <input
@@ -970,6 +978,7 @@ const MyAccount = () => {
 
                 <AddressCard
                   title="Shipping Address"
+                  mobile={mobileApp}
                   type="shipping"
                   address={{
                     first_name: user?.shipping_first_name || user?.first_name,
@@ -987,7 +996,7 @@ const MyAccount = () => {
                   onEdit={handleShippingEdit}
                   onAdd={handleShippingEdit}
                 >
-                  <form onSubmit={handleShippingSubmit} style={{ marginTop: '15px' }}>
+                  <form onSubmit={handleShippingSubmit} className={mobileApp ? 'ma-address-form' : undefined} style={{ marginTop: '15px' }}>
                     <div style={{ marginBottom: '12px' }}>
                       <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', fontWeight: '500', color: '#374151' }}>First Name *</label>
                       <input
@@ -1135,20 +1144,20 @@ const MyAccount = () => {
             <>
             <div style={{
               backgroundColor: '#ffffff',
-              borderRadius: '16px',
+              borderRadius: mobileApp ? '14px' : '16px',
               boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
-              padding: '32px',
-              maxWidth: '600px'
+              padding: mobileApp ? '14px' : '32px',
+              maxWidth: mobileApp ? '100%' : '600px'
             }}>
               <h3 style={{
-                fontSize: '20px',
+                fontSize: mobileApp ? '15px' : '20px',
                 fontWeight: '600',
                 color: '#111827',
-                margin: '0 0 24px 0'
+                margin: mobileApp ? '0 0 12px 0' : '0 0 24px 0'
               }}>
                 Account Details
               </h3>
-              <form onSubmit={handleAccountSubmit}>
+              <form onSubmit={handleAccountSubmit} className={mobileApp ? 'ma-profile-form' : undefined}>
                 <div style={{ marginBottom: '16px' }}>
                   <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '500', color: '#374151' }}>First Name</label>
                   <input

@@ -112,8 +112,9 @@ const useCartStore = create((set, get) => ({
     return get().cart.reduce((count, item) => count + item.quantity, 0);
   },
 
+  // Product prices are GST-inclusive - no separate GST is added to totals.
   getGstAmount: () => {
-    return get().getCartTotal() * 0.18;
+    return 0;
   },
 
   getShippingCharge: () => {
@@ -121,7 +122,7 @@ const useCartStore = create((set, get) => ({
   },
 
   getGrandTotal: () => {
-    return get().getCartTotal() + get().getGstAmount() + get().getShippingCharge();
+    return get().getCartTotal() + get().getShippingCharge();
   }
 }));
 

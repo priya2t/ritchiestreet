@@ -1,12 +1,30 @@
 import React from 'react';
 
-const AccountTabs = ({ activeTab, onTabChange }) => {
+const AccountTabs = ({ activeTab, onTabChange, mobile = false }) => {
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: '/images/chart.webp' },
     { id: 'orders', label: 'Orders', icon: '/images/parcel.webp' },
     { id: 'addresses', label: 'Addresses', icon: '/images/location.webp' },
     { id: 'profile', label: 'Profile', icon: '/images/male.webp' },
   ];
+
+  // Compact equal-width tabs for the native app
+  if (mobile) {
+    return (
+      <div className="ma-tabs">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => onTabChange(tab.id)}
+            className={`ma-tab${activeTab === tab.id ? ' active' : ''}`}
+          >
+            <img src={tab.icon} alt={tab.label} />
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div style={{

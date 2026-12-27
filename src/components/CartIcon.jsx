@@ -6,7 +6,7 @@ import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 const CartIcon = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-  const { cart, removeFromCart, updateQuantity, getCartTotal, getCartCount, getGstAmount, getShippingCharge, getGrandTotal } = useCartStore();
+  const { cart, removeFromCart, updateQuantity, getCartTotal, getCartCount, getShippingCharge, getGrandTotal } = useCartStore();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -118,10 +118,6 @@ const CartIcon = () => {
                   <span>₹{getCartTotal().toFixed(2)}</span>
                 </div>
                 <div className="mini-cart-total">
-                  <span>GST (18%):</span>
-                  <span>₹{getGstAmount().toFixed(2)}</span>
-                </div>
-                <div className="mini-cart-total">
                   <span>Shipping:</span>
                   <span>{getShippingCharge() === 0 ? 'Free' : `₹${getShippingCharge().toFixed(2)}`}</span>
                 </div>
@@ -129,6 +125,9 @@ const CartIcon = () => {
                   <span>Grand Total:</span>
                   <span>₹{getGrandTotal().toFixed(2)}</span>
                 </div>
+                <p style={{ fontSize: '10px', color: '#64748b', textAlign: 'center', margin: '6px 0 0 0' }}>
+                  All prices are inclusive of GST.
+                </p>
                 <Link 
                   to="/cart" 
                   className="mini-cart-go-to-cart-btn"
