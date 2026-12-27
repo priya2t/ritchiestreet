@@ -75,6 +75,17 @@ const isAndroidApp = (() => {
     return true;
   }
 
+  if (
+    typeof document !== 'undefined' &&
+    document.referrer &&
+    document.referrer.startsWith(
+      'android-app://com.maktechnologyindia.ritchiestreet'
+    )
+  ) {
+    sessionStorage.setItem('rsapp', '1');
+    return true;
+  }
+
   return sessionStorage.getItem('rsapp') === '1';
 })();
 
