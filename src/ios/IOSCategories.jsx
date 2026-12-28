@@ -2,12 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const categories = [
-  { name: 'Laptop', image: '/images/laptop.webp', slug: 'laptops' },
-  { name: 'Gaming', image: '/images/gaming.webp', slug: 'gamings' },
-  { name: 'Desktop', image: '/images/desktop.webp', slug: 'desktops' },
-  { name: 'iPad & Tablets', image: '/images/ipad.webp', slug: 'ipads-tablets' },
-  { name: 'CCTV', image: '/images/cctv-1.webp', slug: 'cctvs' },
-  { name: 'Other Products', image: '/images/other.webp', slug: 'others' }
+  { name: 'Laptop', image: '/mobile-images/laptop.webp', slug: 'laptops' },
+  { name: 'Gaming', image: '/mobile-images/gaming.webp', slug: 'gamings' },
+  { name: 'Desktop', image: '/mobile-images/desktop.webp', slug: 'desktops' },
+  { name: 'iPad & Tablets', image: '/mobile-images/ipad.webp', slug: 'ipads-tablets' },
+  { name: 'CCTV', image: '/mobile-images/cctv-1.webp', slug: 'cctvs' },
+  { name: 'Other Products', image: '/mobile-images/other.webp', slug: 'others' }
 ];
 
 const IOSCategories = () => {

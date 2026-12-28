@@ -274,6 +274,7 @@ const Checkout = ({ mobileApp = false }) => {
       const orderSummary = {
         orderId: order.order_id,
         status: order.status || 'pending',
+        dateCreated: new Date().toISOString(),
         items: cart.map(item => ({
           id: item.id,
           name: decodeHTMLEntities(item.name),

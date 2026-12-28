@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import Layout from './Layout';
 import AdvancePaymentSuccess from '../components/AdvancePaymentSuccess';
+import CancelOrderButton from '../components/CancelOrderButton';
 import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 
 const OrderSuccess = () => {
@@ -10,6 +11,7 @@ const OrderSuccess = () => {
   const [orderSummary, setOrderSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showSummary, setShowSummary] = useState(true);
+  const [cancelMessage, setCancelMessage] = useState('');
 
   useEffect(() => {
     try {
@@ -43,6 +45,7 @@ const OrderSuccess = () => {
         setOrderSummary({
           orderId: orderFromState.id,
           status: orderFromState.status,
+          dateCreated: orderFromState.date_created,
           items,
           subtotal,
           gst,
@@ -69,6 +72,11 @@ const OrderSuccess = () => {
       setLoading(false);
     }
   }, [orderId, location.state]);
+
+  const handleOrderCancelled = (cancelledOrderId) => {
+    setOrderSummary(prev => prev ? { ...prev, status: 'cancelled' } : prev);
+    setCancelMessage(`Order #${cancelledOrderId} has been cancelled successfully.`);
+  };
 
   const getStatusClass = (status) => {
     switch (status?.toLowerCase()) {
@@ -173,6 +181,33 @@ const OrderSuccess = () => {
               </div>
             </div>
           </div>
+
+          {cancelMessage && (
+            <div style={{
+              background: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              color: '#15803d',
+              padding: '12px 16px',
+              borderRadius: '10px',
+              fontSize: '14px',
+              fontWeight: '600',
+              marginBottom: '16px',
+              textAlign: 'center'
+            }}>
+              ✅ {cancelMessage}
+            </div>
+          )}
+
+          {orderSummary && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+              <CancelOrderButton
+                orderId={orderSummary.orderId || orderId}
+                status={orderSummary.status}
+                dateCreated={orderSummary.dateCreated}
+                onCancelled={handleOrderCancelled}
+              />
+            </div>
+          )}
 
           <div className="whats-next-card">
             <div className="whats-next-content">

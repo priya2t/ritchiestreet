@@ -267,7 +267,7 @@ const MobileHeader = () => {
               <div className="mobile-search-suggest-status">Searching...</div>
             )}
             {!loadingSuggestions && hasSearched && suggestions.length === 0 && (
-              <div className="mobile-search-suggest-status">No matching suggestions</div>
+              <div className="mobile-search-suggest-status">No matching products found</div>
             )}
             {suggestions.length > 0 && (
               <ul className="mobile-search-suggest-list">

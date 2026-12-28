@@ -46,6 +46,42 @@ const fileToBase64 = (file) => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
+const PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // backend limit
+const MAX_SOURCE_BYTES = 10 * 1024 * 1024; // sanity cap before compression
+
+// Downscale + recompress client-side so uploads stay well under the
+// backend 2MB limit and finish quickly on slow connections.
+const compressPhoto = (file) => new Promise((resolve, reject) => {
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const MAX_DIM = 1000;
+    let { width, height } = img;
+    if (width > MAX_DIM || height > MAX_DIM) {
+      const scale = MAX_DIM / Math.max(width, height);
+      width = Math.round(width * scale);
+      height = Math.round(height * scale);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    canvas.toBlob((blob) => {
+      if (!blob) return reject(new Error('Could not process image.'));
+      const name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+      resolve(new File([blob], name, { type: 'image/jpeg' }));
+    }, 'image/jpeg', 0.85);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    reject(new Error('Could not read the selected image.'));
+  };
+  img.src = url;
+});
+
 const EngineerDashboard = () => {
   const navigate = useNavigate();
   const [engineer, setEngineer] = useState(null);
@@ -62,6 +98,10 @@ const EngineerDashboard = () => {
   const [profileForm, setProfileForm] = useState(null);
   const [profileMsg, setProfileMsg] = useState('');
   const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState({ type: '', text: '' });
+  const photoInputRef = React.useRef(null);
 
   // Enquiry action state
   const [actionMsg, setActionMsg] = useState('');
@@ -73,6 +113,12 @@ const EngineerDashboard = () => {
   const [renewLoading, setRenewLoading] = useState(false);
   const [renewQr, setRenewQr] = useState('');
   const [upiMsg, setUpiMsg] = useState('');
+
+  // Revoke preview object URL on unmount
+  const photoPreviewRef = React.useRef(null);
+  useEffect(() => () => {
+    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+  }, []);
 
   const loadEnquiries = useCallback(async () => {
     try {
@@ -129,6 +175,21 @@ const EngineerDashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Refresh subscription + engineer data whenever the Subscription tab is opened,
+  // so admin approvals/rejections are reflected without a manual reload.
+  useEffect(() => {
+    if (section !== 'subscription' || !getEngineerToken()) return;
+    (async () => {
+      try {
+        const sub = await getSubscription();
+        setSubscription(sub);
+        const me = await engineerMe();
+        setEngineer(me.engineer);
+      } catch (e) { /* keep previously loaded data */ }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+
   const handleLogout = async () => {
     await engineerLogout();
     navigate('/engineer-login');
@@ -169,17 +230,58 @@ const EngineerDashboard = () => {
     }
   };
 
+  const handlePhotoSelect = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ''; // allow re-selecting the same file
+    setPhotoMsg({ type: '', text: '' });
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) {
+      setPhotoMsg({ type: 'error', text: 'Please choose a JPG, JPEG, PNG or WEBP image.' });
+      return;
+    }
+    if (file.size > MAX_SOURCE_BYTES) {
+      setPhotoMsg({ type: 'error', text: 'Image is too large. Please choose a file under 10MB.' });
+      return;
+    }
+    setPhotoFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    photoPreviewRef.current = previewUrl;
+    setPhotoPreview((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return previewUrl;
+    });
+  };
+
   const handlePhotoUpload = async () => {
-    if (!photoFile) return;
+    if (!photoFile || photoUploading) return;
+    setPhotoMsg({ type: '', text: '' });
+    setPhotoUploading(true);
     try {
-      const res = await uploadProfilePhoto(photoFile);
-      if (res.success) {
+      const optimized = await compressPhoto(photoFile);
+      if (optimized.size > MAX_PHOTO_BYTES) {
+        setPhotoMsg({ type: 'error', text: 'Image is still too large after optimisation. Please choose a smaller photo.' });
+        return;
+      }
+      const res = await uploadProfilePhoto(optimized);
+      if (res && res.success && res.photo) {
         setEngineer((prev) => ({ ...prev, profile_photo: res.photo }));
         setProfileForm((prev) => ({ ...prev, profile_photo: res.photo }));
-        setProfileMsg('Profile photo updated.');
+        setPhotoPreview(null);
+        if (photoPreviewRef.current) {
+          URL.revokeObjectURL(photoPreviewRef.current);
+          photoPreviewRef.current = null;
+        }
+        setPhotoFile(null);
+        if (photoInputRef.current) photoInputRef.current.value = '';
+        setPhotoMsg({ type: 'success', text: 'Profile photo updated successfully.' });
+      } else {
+        setPhotoMsg({ type: 'error', text: (res && res.message) || 'Photo upload failed. Please try again.' });
       }
     } catch (err) {
-      setProfileMsg(err.response?.data?.message || 'Photo upload failed.');
+      const serverMsg = err.response?.data?.message || err.response?.data?.error;
+      setPhotoMsg({ type: 'error', text: serverMsg || 'Photo upload failed. Please try again.' });
+    } finally {
+      setPhotoUploading(false);
     }
   };
 
@@ -394,18 +496,48 @@ const EngineerDashboard = () => {
               <div>
                 <h1 className="snd-h1">My Profile</h1>
                 <div className="snd-profile-head">
-                  {photoUrl ? (
-                    <img src={photoUrl} alt="Profile" className="snd-avatar" />
+                  {(photoPreview || photoUrl) ? (
+                    <img src={photoPreview || photoUrl} alt="Profile" className="snd-avatar" />
                   ) : (
                     <div className="snd-avatar snd-avatar--empty">{(engineer.name || 'E')[0]}</div>
                   )}
-                  <div>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhotoFile(e.target.files[0])} />
-                    <button className="snd-btn snd-btn--ghost" onClick={handlePhotoUpload} disabled={!photoFile}>
-                      Upload Photo
-                    </button>
+                  <div className="snd-photo-upload">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      ref={photoInputRef}
+                      onChange={handlePhotoSelect}
+                      className="snd-photo-input"
+                    />
+                    <div className="snd-photo-actions">
+                      <button
+                        type="button"
+                        className="snd-btn snd-btn--ghost"
+                        onClick={() => photoInputRef.current && photoInputRef.current.click()}
+                      >
+                        {photoFile ? 'Change Photo' : 'Choose Photo'}
+                      </button>
+                      <button
+                        type="button"
+                        className="snd-btn snd-btn--primary"
+                        onClick={handlePhotoUpload}
+                        disabled={!photoFile || photoUploading}
+                      >
+                        {photoUploading ? 'Uploading…' : 'Upload Photo'}
+                      </button>
+                    </div>
+                    <p className="snd-photo-hint">
+                      {photoFile
+                        ? `${photoFile.name} — preview shown. Max 2MB after optimisation (JPG, PNG or WEBP).`
+                        : 'JPG, PNG or WEBP. Images are resized automatically before upload.'}
+                    </p>
                   </div>
                 </div>
+                {photoMsg.text && (
+                  <div className={`snd-toast snd-toast--${photoMsg.type === 'error' ? 'error' : 'success'}`}>
+                    {photoMsg.type === 'success' ? '✅ ' : '⚠️ '}{photoMsg.text}
+                  </div>
+                )}
                 {profileMsg && <div className="snd-toast">{profileMsg}</div>}
                 <form className="snd-form" onSubmit={handleProfileSubmit}>
                   <div className="snd-form-grid">
@@ -520,8 +652,15 @@ const EngineerDashboard = () => {
                 {(subscription.renewals || []).length === 0 && <p className="snd-empty">No renewals yet.</p>}
                 {(subscription.renewals || []).map((r) => (
                   <div className="snd-renewal-row" key={r.id}>
-                    <span>#{r.id} — ₹{r.amount} — UTR: {r.utr || '—'}</span>
-                    <span className={`snd-status snd-status--${r.status}`}>{r.status}</span>
+                    <span>
+                      #{r.id} — ₹{r.amount} — UTR: {r.utr || '—'}
+                      {r.status === 'rejected' && r.rejection_reason && (
+                        <small className="snd-renewal-reason">Reason: {r.rejection_reason}</small>
+                      )}
+                    </span>
+                    <span className={`snd-status snd-status--${r.status}`}>
+                      {r.status === 'verified' ? 'Approved' : r.status === 'pending' ? 'Pending Verification' : r.status}
+                    </span>
                     <small>{r.created_at}</small>
                   </div>
                 ))}

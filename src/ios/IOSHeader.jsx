@@ -118,9 +118,6 @@ const IOSHeader = () => {
     <Link to="/about" onClick={closeMenu}>About Us</Link>
     <Link to="/book-service" onClick={closeMenu}>Book a Service</Link>
     <Link to="/engineer-login" onClick={closeMenu}>Engineer Login</Link>
-    <Link to="/contact" onClick={closeMenu}>Contact Us</Link>
-    <Link to="/terms" onClick={closeMenu}>Terms & Conditions</Link>
-    <Link to="/privacy-policy" onClick={closeMenu}>Privacy Policy</Link>
 
   </div>
 )}

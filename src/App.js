@@ -75,6 +75,9 @@ const isAndroidApp = (() => {
     return true;
   }
 
+  // Installed Android TWA (Bubblewrap/WebAPK) launches report an
+  // android-app:// referrer containing the package ID.
+  // Persist it for the rest of the browsing session.
   if (
     typeof document !== 'undefined' &&
     document.referrer &&
@@ -85,6 +88,7 @@ const isAndroidApp = (() => {
     sessionStorage.setItem('rsapp', '1');
     return true;
   }
+  
 
   return sessionStorage.getItem('rsapp') === '1';
 })();
