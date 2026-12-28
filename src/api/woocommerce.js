@@ -474,6 +474,34 @@ export const getOrders = async (customerId) => {
   }
 };
 
+export const cancelOrder = async (orderId, reason = '') => {
+  try {
+    const token = localStorage.getItem('jwt_token');
+
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
+    }
+
+    const customApiUrl = `${WP_URL}/wp-json/custom/v1/cancel-order`;
+
+    const response = await axios.post(
+      customApiUrl,
+      { order_id: orderId, reason },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error('Error cancelling order:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
 // Customers API
 export const getCustomer = async (id) => {
   try {

@@ -72,6 +72,22 @@ const MyAccount = ({ mobileApp = false }) => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
+  // Called after a successful customer-initiated cancellation.
+  // Updates the order status immediately, then silently refreshes
+  // the orders list using the existing getOrders method.
+  const handleOrderCancelled = async (orderId) => {
+    setOrders(prev => prev.map(o => (o.id === orderId ? { ...o, status: 'cancelled' } : o)));
+    setMessage({ type: 'success', text: `Order #${orderId} has been cancelled successfully.` });
+    if (user?.id) {
+      try {
+        const freshOrders = await getOrders(user.id);
+        setOrders(freshOrders);
+      } catch (e) {
+        console.error('Error refreshing orders after cancellation:', e);
+      }
+    }
+  };
+
   // Reset pagination when tab changes
   useEffect(() => {
     setCurrentPage(1);
@@ -589,7 +605,7 @@ const MyAccount = ({ mobileApp = false }) => {
                 ) : orders.length > 0 ? (
                   <div>
                     {orders.slice(0, 5).map(order => (
-                      <OrderCard key={order.id} order={order} mobile={mobileApp} />
+                      <OrderCard key={order.id} order={order} mobile={mobileApp} onOrderCancelled={handleOrderCancelled} />
                     ))}
 
                     {orders.length > 5 && (
@@ -680,7 +696,7 @@ const MyAccount = ({ mobileApp = false }) => {
               ) : orders.length > 0 ? (
                 <div>
                   {currentOrders.map(order => (
-                    <OrderCard key={order.id} order={order} mobile={mobileApp} />
+                    <OrderCard key={order.id} order={order} mobile={mobileApp} onOrderCancelled={handleOrderCancelled} />
                   ))}
 
                   {/* Pagination */}

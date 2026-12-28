@@ -34,6 +34,7 @@ const Header = () => {
   const headerRef = useRef(null);
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
+  const suggestionsReqRef = useRef(0);
   const debouncedSearchTerm = useDebounce(searchTerm, 350);
 
   // Sync search term with URL query on search page
@@ -69,33 +70,39 @@ useEffect(() => {
   trackVisitor();
 }, []);
 
-  // Fetch live suggestions when debounced search term changes
+  // Fetch live suggestions when debounced search term changes.
+  // The request id guards against stale responses overwriting newer ones
+  // when the user keeps typing.
   useEffect(() => {
-    const fetchSuggestions = async () => {
-      if (debouncedSearchTerm.trim().length < 2) {
-        setSuggestions([]);
-        setShowSuggestions(false);
-        return;
-      }
-      setLoadingSuggestions(true);
-      try {
-        const data = await searchSuggestions(debouncedSearchTerm);
-        if (data.success) {
-          setSuggestions(data.products || []);
-          setShowSuggestions((data.products || []).length > 0);
-        } else {
+    const term = debouncedSearchTerm.trim();
+    if (term.length < 2) {
+      suggestionsReqRef.current += 1;
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setLoadingSuggestions(false);
+      return;
+    }
+    const reqId = ++suggestionsReqRef.current;
+    setLoadingSuggestions(true);
+    searchSuggestions(term)
+      .then((data) => {
+        if (reqId !== suggestionsReqRef.current) return;
+        const products = data && data.success ? data.products || [] : [];
+        setSuggestions(products);
+        setShowSuggestions(true);
+      })
+      .catch((err) => {
+        console.error('Error fetching suggestions:', err);
+        if (reqId === suggestionsReqRef.current) {
           setSuggestions([]);
           setShowSuggestions(false);
         }
-      } catch (err) {
-        console.error('Error fetching suggestions:', err);
-        setSuggestions([]);
-        setShowSuggestions(false);
-      } finally {
-        setLoadingSuggestions(false);
-      }
-    };
-    fetchSuggestions();
+      })
+      .finally(() => {
+        if (reqId === suggestionsReqRef.current) {
+          setLoadingSuggestions(false);
+        }
+      });
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
@@ -219,7 +226,7 @@ useEffect(() => {
                 value={searchTerm}
                 onChange={handleSearchInputChange}
                 onFocus={() => {
-                  if (searchTerm.trim().length >= 2 && suggestions.length > 0) {
+                  if (searchTerm.trim().length >= 2 && (suggestions.length > 0 || loadingSuggestions)) {
                     setShowSuggestions(true);
                   }
                 }}
@@ -241,7 +248,7 @@ useEffect(() => {
                     </div>
                   )}
                   {!loadingSuggestions && suggestions.length === 0 && (
-                    <div className="search-suggestions-empty">No products found</div>
+                    <div className="search-suggestions-empty">No matching products found</div>
                   )}
                   {suggestions.length > 0 && (
                     <ul className="search-suggestions-list">

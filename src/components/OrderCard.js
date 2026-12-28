@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import CancelOrderButton from './CancelOrderButton';
 
-const OrderCard = ({ order, mobile = false }) => {
+const OrderCard = ({ order, mobile = false, onOrderCancelled }) => {
   const navigate = useNavigate();
 
   // Calculate order total. Prefer the actual WooCommerce order total
@@ -96,6 +97,13 @@ const OrderCard = ({ order, mobile = false }) => {
             </button>
           </div>
         </div>
+        <CancelOrderButton
+          orderId={order.id}
+          status={order.status}
+          dateCreated={order.date_created}
+          mobile={mobile}
+          onCancelled={onOrderCancelled}
+        />
       </div>
     );
   }
@@ -233,6 +241,12 @@ const OrderCard = ({ order, mobile = false }) => {
           >
             Track Order
           </button>
+          <CancelOrderButton
+            orderId={order.id}
+            status={order.status}
+            dateCreated={order.date_created}
+            onCancelled={onOrderCancelled}
+          />
         </div>
       </div>
     </div>
