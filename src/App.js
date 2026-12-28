@@ -76,17 +76,19 @@ const isAndroidApp = (() => {
   }
 
   // Installed Android TWA (Bubblewrap/WebAPK) launches report an
-  // android-app:// referrer containing the package ID. The referrer is
-  // only present on the initial launch, so persist it in sessionStorage
-  // for the rest of the browsing session.
+  // android-app:// referrer containing the package ID.
+  // Persist it for the rest of the browsing session.
   if (
     typeof document !== 'undefined' &&
     document.referrer &&
-    document.referrer.startsWith('android-app://com.maktechnologyindia.ritchiestreet')
+    document.referrer.startsWith(
+      'android-app://com.maktechnologyindia.ritchiestreet'
+    )
   ) {
     sessionStorage.setItem('rsapp', '1');
     return true;
   }
+  
 
   return sessionStorage.getItem('rsapp') === '1';
 })();
