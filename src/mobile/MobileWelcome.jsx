@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaShoppingBag, FaTools, FaUserTie } from 'react-icons/fa';
 import Layout from '../api/Layout';
@@ -15,15 +15,10 @@ const MobileWelcome = () => {
   const navigate = useNavigate();
   const [remember, setRemember] = useState(false);
 
-  // Same remember-my-choice behaviour as the website WelcomePage:
-  // a stored destination skips the welcome screen entirely.
-  useEffect(() => {
-    const dest = localStorage.getItem(DEST_KEY);
-    if (dest) {
-      localStorage.setItem(APP_WELCOME_KEY, '1');
-      navigate(dest, { replace: true });
-    }
-  }, [navigate]);
+  // NOTE: no auto-skip here. The app must show this welcome/flash screen on
+  // EVERY fresh launch from the app icon, so a remembered destination must
+  // not bypass it. The destination keys are still written by handleGo for
+  // compatibility, but routing decisions live in AppRootRedirect (App.js).
 
   const handleGo = (destination) => {
     localStorage.setItem(APP_WELCOME_KEY, '1');
