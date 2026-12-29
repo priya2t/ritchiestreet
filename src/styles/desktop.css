@@ -1,156 +1,713 @@
 /* =========================================
-   RitchieStreet - DESKTOP / WIDE PRESENTATION
-   Applies the SAME migrated app design to
-   website and mobile-browser clients on
-   viewports >= 768px. The installed Android
-   app (.mobile-app-shell--native) is excluded
-   and keeps the compact phone column from
-   mobile-app.css. No old desktop classes are
-   used here - only the shared .mobile-* design.
+   RitchieStreet - DESKTOP WEBSITE PRESENTATION
+   Full-width professional layout for laptop
+   and monitor browsers (non-app clients,
+   viewport >= 768px). Shares the app's
+   orange/white visual identity but uses
+   desktop navigation, grids and spacing.
+   All rules are scoped to .rs-desktop /
+   .rsd-* classes - mobile browser and the
+   Android app never render these elements.
 ========================================= */
 
-@media (min-width: 768px) {
+.rs-desktop {
+  --rsd-primary: #ed5725;
+  --rsd-primary-dark: #c94418;
+  --rsd-accent: #f07818;
+  --rsd-text: #172033;
+  --rsd-muted: #687386;
+  --rsd-border: #e9edf2;
+  --rsd-bg: #f7f8fa;
+  --rsd-radius: 14px;
 
-  /* ---- Shell: full available width ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) {
-    max-width: none;
-    margin: 0;
-    box-shadow: none;
+  min-height: 100vh;
+  background: var(--rsd-bg);
+  color: var(--rsd-text);
+}
+
+.rsd-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3vw, 48px);
+}
+
+.rsd-section {
+  padding: 30px 0 10px;
+}
+
+.rsd-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.rsd-section-heading h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--rsd-text);
+}
+
+.rsd-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rsd-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rsd-section-link:hover {
+  text-decoration: underline;
+}
+
+.rsd-page-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 34px 0 6px;
+}
+
+.rsd-page-heading h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--rsd-text);
+}
+
+.rsd-products-count {
+  color: var(--rsd-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ============ BANNER CAROUSEL ============ */
+
+.rsd-banner {
+  position: relative;
+  overflow: hidden;
+  margin: 20px auto 8px;
+  border-radius: var(--rsd-radius);
+  background: #ffffff;
+  aspect-ratio: 3 / 1;
+  max-height: 440px;
+}
+
+.rsd-banner-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s ease;
+}
+
+.rsd-banner-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+}
+
+.rsd-banner-slide a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rsd-banner-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.rsd-banner-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rsd-text);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  transition: background 0.2s ease;
+}
+
+.rsd-banner-arrow:hover {
+  background: #ffffff;
+}
+
+.rsd-banner-prev { left: 14px; }
+.rsd-banner-next { right: 14px; }
+
+.rsd-banner-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+}
+
+.rsd-banner-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.30);
+  cursor: pointer;
+}
+
+.rsd-banner-dot.active {
+  background: var(--rsd-primary);
+}
+
+/* ============ SERVICE + ENGINEER CARDS ============ */
+
+.rsd-services-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.rsd-service-card {
+  display: flex;
+  gap: 18px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--rsd-border);
+  border-radius: var(--rsd-radius);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.rsd-service-icon {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #fff3ee;
+  color: var(--rsd-primary);
+  font-size: 28px;
+}
+
+.rsd-service-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.rsd-service-content h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--rsd-text);
+}
+
+.rsd-service-content > p {
+  margin: 0 0 12px;
+  color: var(--rsd-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.rsd-eng-heading {
+  font-weight: 800;
+  color: var(--rsd-text) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.4px;
+}
+
+.rsd-eng-benefits {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rsd-eng-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rsd-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rsd-eng-benefits svg {
+  color: #16a34a;
+  font-size: 12px;
+}
+
+.rsd-eng-fee {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--rsd-muted);
+}
+
+.rsd-eng-fee strong {
+  color: var(--rsd-primary-dark);
+}
+
+.rsd-engineer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rsd-btn-primary,
+.rsd-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.rsd-btn-primary {
+  background: linear-gradient(135deg, #f15b29 0%, #ff7a50 100%);
+  color: #ffffff;
+}
+
+.rsd-btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.rsd-btn-outline {
+  background: #ffffff;
+  border-color: var(--rsd-border);
+  color: var(--rsd-text);
+}
+
+.rsd-btn-outline:hover {
+  border-color: var(--rsd-primary);
+  color: var(--rsd-primary);
+}
+
+/* ============ CATEGORY GRID ============ */
+
+.rsd-category-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rsd-category-grid--page {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.rsd-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 12px 18px;
+  background: #ffffff;
+  border: 1px solid var(--rsd-border);
+  border-radius: var(--rsd-radius);
+  color: var(--rsd-text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.rsd-category-card:hover {
+  box-shadow: 0 6px 18px rgba(237, 87, 37, 0.12);
+  transform: translateY(-2px);
+}
+
+.rsd-category-image {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rsd-category-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ============ PRODUCT GRID + CARD ============ */
+
+.rsd-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.rsd-product-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--rsd-border);
+  border-radius: var(--rsd-radius);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.rsd-product-card:hover {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+  transform: translateY(-3px);
+}
+
+.rsd-product-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 210px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.rsd-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rsd-discount-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e63946;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.rsd-product-info {
+  padding: 14px 16px 16px;
+}
+
+.rsd-product-name {
+  display: -webkit-box;
+  min-height: 42px;
+  overflow: hidden;
+  color: var(--rsd-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rsd-product-name:hover {
+  color: var(--rsd-primary);
+}
+
+.rsd-product-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rsd-product-pricing strong {
+  color: var(--rsd-text);
+  font-size: 19px;
+}
+
+.rsd-product-pricing del {
+  color: #9299a5;
+  font-size: 13px;
+}
+
+.rsd-product-savings {
+  display: block;
+  margin-top: 4px;
+  color: #168447;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rsd-product-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rsd-add-button {
+  width: 100%;
+  min-height: 42px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f15b29 0%, #ff7a50 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.rsd-add-button:hover {
+  filter: brightness(1.05);
+}
+
+.rsd-add-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rsd-product-actions > * {
+  max-width: 100%;
+}
+
+/* ============ COLLECTIONS ============ */
+
+.rsd-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.rsd-collection-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--rsd-radius);
+  border: 1px solid var(--rsd-border);
+  background: #fff;
+  text-decoration: none;
+}
+
+.rsd-collection-card img {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.rsd-collection-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  color: var(--rsd-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rsd-collection-info svg {
+  color: var(--rsd-primary);
+}
+
+/* ============ BRANDS ============ */
+
+.rsd-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.rsd-brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid var(--rsd-border);
+  border-radius: var(--rsd-radius);
+}
+
+.rsd-brand-logo img {
+  max-width: 100%;
+  max-height: 56px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ============ BENEFIT CARDS ============ */
+
+.rsd-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rsd-benefit-card {
+  padding: 24px 20px;
+  background: #ffffff;
+  border: 1px solid var(--rsd-border);
+  border-radius: var(--rsd-radius);
+  text-align: center;
+}
+
+.rsd-benefit-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff3ee;
+  color: var(--rsd-primary);
+  font-size: 22px;
+}
+
+.rsd-benefit-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rsd-text);
+}
+
+.rsd-benefit-card p {
+  margin: 0;
+  color: var(--rsd-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ============ PRODUCTS PAGE TOOLBAR ============ */
+
+.rsd-products-toolbar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.rsd-products-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--rsd-border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--rsd-text);
+  font-size: 14px;
+}
+
+.rsd-products-search:focus {
+  outline: none;
+  border-color: var(--rsd-primary);
+  box-shadow: 0 0 0 3px rgba(237, 87, 37, 0.12);
+}
+
+.rsd-products-sort {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--rsd-border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--rsd-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsd-load-more {
+  display: block;
+  margin: 28px auto 10px;
+  min-height: 46px;
+  padding: 0 34px;
+  border: 1px solid var(--rsd-primary);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--rsd-primary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rsd-load-more:hover {
+  background: #fff3ee;
+}
+
+.rsd-loading,
+.rsd-error,
+.rsd-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--rsd-muted);
+  font-size: 15px;
+}
+
+.rsd-error {
+  color: #dc2626;
+}
+
+/* ============ RESPONSIVE ============ */
+
+@media (max-width: 1200px) {
+  .rsd-product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 
-  /* ---- Header: same compact design, wider gutters ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-header-top {
-    min-height: 64px;
-    padding: 8px clamp(16px, 2.5vw, 48px);
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand img {
-    height: 44px;
-    max-width: 150px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-visitor-bar {
-    padding: 3px clamp(16px, 2.5vw, 48px) 8px;
-    justify-content: flex-start;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-search-wrap {
-    width: auto;
-    margin: 8px clamp(16px, 2.5vw, 48px) 14px;
-  }
-
-  /* ---- Content gutters ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-app-content {
-    padding-inline: clamp(16px, 2.5vw, 48px);
-  }
-
-  /* Undo the per-section 12px side padding now that the content
-     area provides the gutter - keeps grids aligned to the edges. */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-home-section {
-    padding: 22px 0 14px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-categories-page .mobile-home-section {
-    padding-top: 22px;
-  }
-
-  /* ---- Banner: keep aspect ratio but cap the height ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-banner-carousel {
-    margin: 8px auto 18px;
-    max-width: 1280px;
-    max-height: 340px;
-  }
-
-  /* ---- Category grid: one row of six on wide screens ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 14px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-card {
-    padding: 16px 10px;
-    font-size: 13px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-image {
-    width: 72px;
-    height: 72px;
-  }
-
-  /* ---- Product grid: 4-5 columns on laptop widths ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 16px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-image {
-    height: 190px;
-    padding: 12px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-name {
-    font-size: 14px;
-    min-height: 40px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-pricing strong {
-    font-size: 18px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-savings {
-    font-size: 12px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-add-button {
-    min-height: 40px;
-    font-size: 13px;
-    border-radius: 9px;
-  }
-
-  /* ---- Section headings ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-section-heading h2 {
-    font-size: 24px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-section-heading a {
-    font-size: 13px;
-  }
-
-  /* ---- Home marketing blocks: roomier cards ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-benefit-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 16px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand-strip {
-    gap: 20px;
-  }
-
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand-logo {
-    height: 44px;
-  }
-
-  /* ---- Checkout sticky bar: wider on desktop, still above nav ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .checkout-sticky-bar {
-    max-width: 1280px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: calc(100% - 2 * clamp(16px, 2.5vw, 48px));
-  }
-
-  .mobile-app-shell--native .checkout-sticky-bar {
-    max-width: 600px;
-  }
-
-  /* ---- Order success / shared page containers: readable width ---- */
-  .mobile-app-shell:not(.mobile-app-shell--native) .order-success-container {
-    max-width: 720px;
+  .rsd-benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1400px) {
-  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+@media (max-width: 1024px) {
+  .rsd-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rsd-collection-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .rsd-services-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Desktop presentation is only served >= 768px; these rules are a
+     safety net if the shell ever renders narrower. */
+  .rsd-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rsd-benefit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rsd-banner {
+    aspect-ratio: 2 / 1;
+    max-height: 320px;
   }
 }

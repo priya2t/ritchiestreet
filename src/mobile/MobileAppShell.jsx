@@ -14,7 +14,7 @@ import '../styles/desktop.css';
 // sessionStorage so in-app SPA navigation keeps the app presentation.
 // Normal desktop and mobile browsers never match, so they get the same
 // compact design WITHOUT the bottom navigation bar.
-const isAppClient = (() => {
+export const isAppClient = (() => {
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('rsapp') === '1' || params.get('iosPreview') === '1') {

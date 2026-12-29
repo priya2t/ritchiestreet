@@ -4,11 +4,17 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import PriceComparisonModal from './components/PriceComparisonModal';
 import { useUserStore } from './api/userStore';
 
-import MobileAppShell from './mobile/MobileAppShell';
+import MobileAppShell, { isAppClient } from './mobile/MobileAppShell';
 import MobileHome from './mobile/MobileHome';
 import MobileProducts from './mobile/MobileProducts';
 import MobileCart from './mobile/MobileCart';
 import MobileCategories from './mobile/MobileCategories';
+import DesktopShell from './desktop/DesktopShell';
+const WelcomePage = React.lazy(() => import('./components/WelcomePage'));
+const DesktopHome = React.lazy(() => import('./desktop/DesktopHome'));
+const DesktopProducts = React.lazy(() => import('./desktop/DesktopProducts'));
+const DesktopCategories = React.lazy(() => import('./desktop/DesktopCategories'));
+const Cart = React.lazy(() => import('./api/Cart'));
 const MobileWelcome = React.lazy(() => import('./mobile/MobileWelcome'));
 const ProductDetail = React.lazy(() => import('./api/ProductDetail'));
 const Checkout = React.lazy(() => import('./api/Checkout'));
@@ -71,6 +77,23 @@ function App() {
     initAuth();
   }, [initAuth]);
 
+  // Presentation selection:
+  //  - Installed app clients (rsapp/referrer/Capacitor) always get the
+  //    compact app design with bottom navigation.
+  //  - Non-app clients get the compact design on narrow viewports
+  //    (mobile browsers, incl. bottom nav) and the full-width desktop
+  //    design on wide viewports (laptop/monitor browsers).
+  const [isWideViewport, setIsWideViewport] = useState(
+    () => window.matchMedia('(min-width: 768px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => setIsWideViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const useDesktopShell = !isAppClient && isWideViewport;
+
   // Unified shell document class: lets mobile-app.css relax the global
   // html/body overflow-x rule (which breaks position:sticky) for every
   // client - website, mobile browser and Android TWA alike.
@@ -108,10 +131,76 @@ function App() {
     setSelectedPrice(0);
   };
 
+  const pageLoader = (
+    <div className="page-loader" aria-live="polite">
+      Loading page...
+    </div>
+  );
+
   return (
     <Router basename="/" useTransitions>
 
-      {/* One unified mobile-first shell for website + Android TWA */}
+      {/* Desktop website: full-width presentation for non-app clients
+          on wide viewports. Same APIs/data, desktop components only. */}
+      {useDesktopShell && (
+        <DesktopShell>
+          <Suspense fallback={pageLoader}>
+            <Routes>
+              <Route path="/" element={<WelcomePage />} />
+              <Route path="/app-welcome" element={<WelcomePage />} />
+              <Route
+                path="/shop"
+                element={<DesktopHome onPriceCompare={handlePriceCompare} />}
+              />
+              <Route
+                path="/products"
+                element={<DesktopProducts onPriceCompare={handlePriceCompare} />}
+              />
+              <Route path="/categories" element={<DesktopCategories />} />
+              <Route
+                path="/ios-categories"
+                element={<Navigate to="/categories" replace />}
+              />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout mobileApp={false} />} />
+              <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+              <Route path="/login" element={<ExistingUserLogin />} />
+              <Route path="/register" element={<ExistingUserRegister />} />
+              <Route path="/my-account" element={<MyAccount mobileApp={false} />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route
+                path="/privacy"
+                element={<Navigate to="/privacy-policy" replace />}
+              />
+              <Route path="/replacement-policy" element={<ReplacementPolicy />} />
+              <Route path="/cancellation-policy" element={<CancellationPolicy />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
+              <Route
+                path="/category/:slug"
+                element={<CategoryProducts onPriceCompare={handlePriceCompare} />}
+              />
+              <Route path="/product/:id" element={<ProductDetail />} />
+              <Route
+                path="/search"
+                element={<SearchResults onPriceCompare={handlePriceCompare} />}
+              />
+              <Route path="/book-service" element={<BookService mobileApp={false} />} />
+              <Route path="/service-engineer-registration" element={<EngineerRegistration />} />
+              <Route path="/engineer-login" element={<EngineerLogin />} />
+              <Route path="/engineer-activate" element={<EngineerActivate />} />
+              <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
+            </Routes>
+          </Suspense>
+        </DesktopShell>
+      )}
+
+      {/* Compact mobile-first shell: installed app clients (any width)
+          and mobile browsers (narrow viewports). */}
+      {!useDesktopShell && (
       <MobileAppShell>
         <Suspense
           fallback={
@@ -183,6 +272,7 @@ function App() {
           </Routes>
         </Suspense>
       </MobileAppShell>
+      )}
 
       {/* Shared price comparison functionality */}
       <PriceComparisonModal
