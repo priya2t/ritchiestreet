@@ -8,7 +8,11 @@ import './mobile-app.css';
 
 const MobileAppShell = ({ children }) => {
   const location = useLocation();
-  const isWelcomePage = location.pathname === '/app-welcome';
+  // Both welcome entries render the splash: '/app-welcome' (app clients)
+  // and '/' for website visitors (WelcomePage). Neither shows the
+  // footer or bottom navigation.
+  const isWelcomePage =
+    location.pathname === '/app-welcome' || location.pathname === '/';
 
   // Scroll to top on every route change (app only - this shell only
   // exists in the mobile-app branch). The app scrolls the window, not

@@ -14,7 +14,7 @@ const isChennaiCity = (city) => {
   return city.trim().toLowerCase() === 'chennai';
 };
 
-const MyAccount = ({ mobileApp = false }) => {
+const MyAccount = ({ mobileApp = true }) => {
   const navigate = useNavigate();
   const { user, isAuthenticated, isAuthInitialized, logout, setUser } = useUserStore();
   const [orders, setOrders] = useState([]);

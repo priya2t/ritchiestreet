@@ -21,6 +21,7 @@ const MobileCart = () => {
   const { isAuthenticated } = useUserStore();
   const { isRequired, acknowledged, setAcknowledged } = useAdvancePayment(cart, getGrandTotal);
   const [redirectMessage, setRedirectMessage] = useState('');
+  const [selectedItems, setSelectedItems] = useState([]);
 
   // Display any message passed back from Checkout when advance payment validation fails
   useEffect(() => {
@@ -30,6 +31,29 @@ const MobileCart = () => {
       sessionStorage.removeItem('advance_payment_message');
     }
   }, []);
+
+  // Bulk selection - same behaviour as the desktop cart: checkboxes only
+  // drive deletion; totals are always calculated from the full cart.
+  const handleSelectItem = (itemId) => {
+    setSelectedItems(prev =>
+      prev.includes(itemId)
+        ? prev.filter(id => id !== itemId)
+        : [...prev, itemId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedItems.length === cart.length) {
+      setSelectedItems([]);
+    } else {
+      setSelectedItems(cart.map(item => item.id));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    selectedItems.forEach(itemId => removeFromCart(itemId));
+    setSelectedItems([]);
+  };
 
   const isProceeding = useRef(false);
 
@@ -75,9 +99,37 @@ const MobileCart = () => {
             <span className="mobile-products-count">{getCartCount()} items</span>
           </div>
 
+          <div className="mobile-cart-select-bar">
+            <label className="mobile-cart-select-all">
+              <input
+                type="checkbox"
+                checked={cart.length > 0 && selectedItems.length === cart.length}
+                onChange={handleSelectAll}
+                aria-label="Select all items"
+              />
+              <span>Select All</span>
+            </label>
+            {selectedItems.length > 0 && (
+              <button
+                type="button"
+                className="mobile-cart-delete-selected"
+                onClick={handleBulkDelete}
+              >
+                Delete ({selectedItems.length})
+              </button>
+            )}
+          </div>
+
           <div className="mobile-cart-list">
             {cart.map((item) => (
-              <div key={item.id} className="mobile-cart-item">
+              <div key={item.id} className={`mobile-cart-item${selectedItems.includes(item.id) ? ' selected' : ''}`}>
+                <input
+                  type="checkbox"
+                  className="mobile-cart-item-check"
+                  checked={selectedItems.includes(item.id)}
+                  onChange={() => handleSelectItem(item.id)}
+                  aria-label={`Select ${decodeHTMLEntities(item.name)}`}
+                />
                 <Link to={`/product/${item.id}`} className="mobile-cart-item-image">
                   {item.images && item.images.length > 0 ? (
                     <img src={item.images[0].src} alt={decodeHTMLEntities(item.name)} loading="lazy" />

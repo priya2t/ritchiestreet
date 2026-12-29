@@ -19,7 +19,7 @@ const initialForm = {
 
 const serviceTypes = SERVICE_TYPES;
 
-const BookService = ({ mobileApp = false }) => {
+const BookService = ({ mobileApp = true }) => {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
