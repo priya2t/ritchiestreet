@@ -1,0 +1,156 @@
+/* =========================================
+   RitchieStreet - DESKTOP / WIDE PRESENTATION
+   Applies the SAME migrated app design to
+   website and mobile-browser clients on
+   viewports >= 768px. The installed Android
+   app (.mobile-app-shell--native) is excluded
+   and keeps the compact phone column from
+   mobile-app.css. No old desktop classes are
+   used here - only the shared .mobile-* design.
+========================================= */
+
+@media (min-width: 768px) {
+
+  /* ---- Shell: full available width ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) {
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  /* ---- Header: same compact design, wider gutters ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-header-top {
+    min-height: 64px;
+    padding: 8px clamp(16px, 2.5vw, 48px);
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand img {
+    height: 44px;
+    max-width: 150px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-visitor-bar {
+    padding: 3px clamp(16px, 2.5vw, 48px) 8px;
+    justify-content: flex-start;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-search-wrap {
+    width: auto;
+    margin: 8px clamp(16px, 2.5vw, 48px) 14px;
+  }
+
+  /* ---- Content gutters ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-app-content {
+    padding-inline: clamp(16px, 2.5vw, 48px);
+  }
+
+  /* Undo the per-section 12px side padding now that the content
+     area provides the gutter - keeps grids aligned to the edges. */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-home-section {
+    padding: 22px 0 14px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-categories-page .mobile-home-section {
+    padding-top: 22px;
+  }
+
+  /* ---- Banner: keep aspect ratio but cap the height ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-banner-carousel {
+    margin: 8px auto 18px;
+    max-width: 1280px;
+    max-height: 340px;
+  }
+
+  /* ---- Category grid: one row of six on wide screens ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-card {
+    padding: 16px 10px;
+    font-size: 13px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-category-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  /* ---- Product grid: 4-5 columns on laptop widths ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-image {
+    height: 190px;
+    padding: 12px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-name {
+    font-size: 14px;
+    min-height: 40px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-pricing strong {
+    font-size: 18px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-savings {
+    font-size: 12px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-add-button {
+    min-height: 40px;
+    font-size: 13px;
+    border-radius: 9px;
+  }
+
+  /* ---- Section headings ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-section-heading h2 {
+    font-size: 24px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-section-heading a {
+    font-size: 13px;
+  }
+
+  /* ---- Home marketing blocks: roomier cards ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-benefit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand-strip {
+    gap: 20px;
+  }
+
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-brand-logo {
+    height: 44px;
+  }
+
+  /* ---- Checkout sticky bar: wider on desktop, still above nav ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .checkout-sticky-bar {
+    max-width: 1280px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 2 * clamp(16px, 2.5vw, 48px));
+  }
+
+  .mobile-app-shell--native .checkout-sticky-bar {
+    max-width: 600px;
+  }
+
+  /* ---- Order success / shared page containers: readable width ---- */
+  .mobile-app-shell:not(.mobile-app-shell--native) .order-success-container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .mobile-app-shell:not(.mobile-app-shell--native) .mobile-product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

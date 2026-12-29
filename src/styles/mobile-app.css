@@ -22,6 +22,11 @@
      the fallback for engines without clip support. */
   overflow-x: hidden;
   overflow-x: clip;
+}
+
+/* Bottom space reserved only when the app bottom nav is rendered
+   (installed app clients - never on website or mobile browsers). */
+.mobile-app-shell--nav {
   padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
 
@@ -371,17 +376,18 @@ html.rs-app-mode body {
   }
 }
 
-/* TABLETS */
-
+/* TABLETS / WIDE SCREENS - installed app keeps the compact centred
+   column; website and mobile-browser clients get the full-width
+   desktop presentation from styles/desktop.css instead. */
 @media (min-width: 768px) {
-  .mobile-app-shell {
+  .mobile-app-shell--native {
     max-width: 600px;
     margin: 0 auto;
     min-height: 100vh;
     box-shadow: 0 0 25px rgba(0, 0, 0, 0.06);
   }
 
-  .mobile-bottom-nav {
+  .mobile-app-shell--native .mobile-bottom-nav {
     left: 50%;
     right: auto;
     width: 100%;
@@ -1702,12 +1708,13 @@ html.rs-app-mode body {
   font-size: 20px;
 }
 
-/* Sticky place-order bar above the bottom nav */
+/* Sticky place-order bar - sits above the bottom nav when present,
+   otherwise at the bottom safe-area edge (website / mobile browser). */
 .mobile-app-shell .checkout-sticky-bar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  bottom: env(safe-area-inset-bottom);
   z-index: 1050;
   display: flex;
   align-items: center;
@@ -1716,6 +1723,10 @@ html.rs-app-mode body {
   background: #ffffff;
   border-top: 1px solid #eeeeee;
   box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-app-shell--nav .checkout-sticky-bar {
+  bottom: calc(68px + env(safe-area-inset-bottom));
 }
 
 .mobile-app-shell .checkout-sticky-info {
@@ -1759,7 +1770,7 @@ html.rs-app-mode body {
 
 /* Centre the bar on tablet-width app shells */
 @media (min-width: 768px) {
-  .mobile-app-shell .checkout-sticky-bar {
+  .mobile-app-shell--native .checkout-sticky-bar {
     left: 50%;
     right: auto;
     width: 100%;
@@ -2500,7 +2511,7 @@ html.rs-app-mode body {
    position. Intro/play phases stay centred.
 ========================================= */
 
-.mobile-app-shell:not(.mobile-app-shell--welcome) .ba--phase-rest {
+.mobile-app-shell--nav .ba--phase-rest {
   top: calc(100vh - 68px - env(safe-area-inset-bottom) - 16px - var(--ba-rest-size));
 }
 
