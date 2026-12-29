@@ -41,6 +41,26 @@ const EngineerLogin = React.lazy(() => import('./components/EngineerLogin'));
 const EngineerActivate = React.lazy(() => import('./components/EngineerActivate'));
 const EngineerDashboard = React.lazy(() => import('./components/EngineerDashboard'));
 
+// App-only root redirect. The installed TWA always cold-starts on the
+// start URL "/?rsapp=1" (full document load), so the rsapp param is
+// present in window.location.search only on a fresh app launch. In-app
+// SPA navigation to "/" (e.g. footer Home link) has no query param and
+// keeps the previous seen/destination behaviour - the MurasuMan welcome
+// animation therefore shows on every icon launch but never repeats
+// during normal in-app navigation.
+const AppRootRedirect = () => {
+  const freshLaunch =
+    new URLSearchParams(window.location.search).get('rsapp') === '1';
+  const seen = localStorage.getItem('rs_app_welcome_seen_v1') === '1';
+  const dest = localStorage.getItem('rs_app_welcome_dest_v1');
+  const to = freshLaunch
+    ? '/app-welcome'
+    : seen
+    ? dest || '/shop'
+    : '/app-welcome';
+  return <Navigate to={to} replace />;
+};
+
 function App() {
   const { initAuth } = useUserStore();
 
@@ -212,19 +232,7 @@ const isMobileApp = isIOSApp || isAndroidApp || Capacitor.isNativePlatform();
               <Route path="/engineer-activate" element={<EngineerActivate />} />
               <Route path="/engineer-dashboard" element={<EngineerDashboard />} />
 
-              <Route
-  path="/"
-  element={
-    <Navigate
-      to={
-        localStorage.getItem('rs_app_welcome_seen_v1') === '1'
-          ? (localStorage.getItem('rs_app_welcome_dest_v1') || '/shop')
-          : '/app-welcome'
-      }
-      replace
-    />
-  }
-/>
+              <Route path="/" element={<AppRootRedirect />} />
 
 <Route path="/app-welcome" element={<MobileWelcome />} />
             </Routes>
