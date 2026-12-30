@@ -8,7 +8,7 @@ import { useAdvancePayment } from '../hooks/useAdvancePayment';
 import AdvancePaymentSuccess from '../components/AdvancePaymentSuccess';
 import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 
-const Checkout = ({ mobileApp = false }) => {
+const Checkout = ({ mobileApp = true }) => {
   const navigate = useNavigate();
   const { cart, getCartTotal, getCartCount, clearCart, getShippingCharge, getGrandTotal } = useCartStore();
   const { user, isAuthenticated, isAuthInitialized } = useUserStore();

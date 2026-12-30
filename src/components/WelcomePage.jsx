@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FaShoppingBag, FaTools, FaUserTie } from 'react-icons/fa';
+import { FaShoppingBag, FaTools } from 'react-icons/fa';
 import Layout from '../api/Layout';
 import './WelcomePage.css';
 
@@ -57,14 +57,6 @@ const WelcomePage = () => {
           >
             <FaTools aria-hidden="true" />
             <span>BOOK SERVICE</span>
-          </button>
-          <button
-            type="button"
-            className="wp-nav-btn wp-nav-btn--dark"
-            onClick={() => handleGo('/engineer-login')}
-          >
-            <FaUserTie aria-hidden="true" />
-            <span>ENGINEER LOGIN</span>
           </button>
         </nav>
 

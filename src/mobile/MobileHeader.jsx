@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCartStore } from '../api/cartStore';
-import { searchSuggestions } from '../api/wordpress';
+import { searchSuggestions, incrementVisitorCount } from '../api/wordpress';
 import { getCategories } from '../api/woocommerce';
 import { decodeHTMLEntities } from '../utils/htmlEntityDecoder';
 
@@ -27,6 +27,7 @@ const MobileHeader = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [visitorCount, setVisitorCount] = useState(0);
 
   const searchRef = useRef(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
@@ -39,6 +40,26 @@ const MobileHeader = () => {
   );
 
   const closeMenu = () => setMenuOpen(false);
+
+  // Visitor count tracking - same WordPress endpoint the desktop
+  // Header used, now owned by the unified mobile header.
+  useEffect(() => {
+    const trackVisitor = async () => {
+      try {
+        const data = await incrementVisitorCount();
+        if (data && data.success) {
+          setVisitorCount(data.total);
+        } else {
+          setVisitorCount(0);
+        }
+      } catch (error) {
+        console.error('Error tracking visitor:', error);
+        setVisitorCount(0);
+      }
+    };
+
+    trackVisitor();
+  }, []);
 
   // Keep the keyword only within a search session (/search and product
   // detail opened from results). Clear it on every other route so the
@@ -237,6 +258,14 @@ const MobileHeader = () => {
         </div>
       </div>
 
+      <div className="mobile-visitor-bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Visitors Count: {visitorCount.toLocaleString()}</span>
+      </div>
+
       <div className="mobile-search-wrap" ref={searchRef}>
         <form className="mobile-search" onSubmit={handleSearch}>
           <input
@@ -303,10 +332,11 @@ const MobileHeader = () => {
           </div>
 
           <Link to="/shop" onClick={closeMenu}>Home</Link>
-          <Link to="/ios-categories" onClick={closeMenu}>Categories</Link>
+          <Link to="/categories" onClick={closeMenu}>Categories</Link>
           <Link to="/about" onClick={closeMenu}>About Us</Link>
+          <Link to="/services" onClick={closeMenu}>Services</Link>
           <Link to="/book-service" onClick={closeMenu}>Book a Service</Link>
-          <Link to="/engineer-login" onClick={closeMenu}>Engineer Login</Link>
+          <Link to="/contact" onClick={closeMenu}>Contact Us</Link>
 
         </div>
       )}

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaShoppingBag, FaTools, FaUserTie } from 'react-icons/fa';
+import { FaShoppingBag, FaTools } from 'react-icons/fa';
 import Layout from '../api/Layout';
 import '../components/WelcomePage.css';
 
 export const APP_WELCOME_KEY = 'rs_app_welcome_seen_v1';
-// App-specific destination key - deliberately separate from the website's
-// 'rs_welcome_dest' so a choice remembered on the website can never skip
-// (or be skipped by) the app welcome screen.
 export const APP_DEST_KEY = 'rs_app_welcome_dest_v1';
+// Legacy website key - still honoured by AppRootRedirect so choices
+// remembered before the unified welcome keep working.
+const WEB_DEST_KEY = 'rs_welcome_dest';
 const DEST_KEY = APP_DEST_KEY;
 
 const MobileWelcome = () => {
@@ -22,7 +22,10 @@ const MobileWelcome = () => {
 
   const handleGo = (destination) => {
     localStorage.setItem(APP_WELCOME_KEY, '1');
-    if (remember) localStorage.setItem(DEST_KEY, destination);
+    if (remember) {
+      localStorage.setItem(DEST_KEY, destination);
+      localStorage.setItem(WEB_DEST_KEY, destination);
+    }
     navigate(destination);
   };
 
@@ -74,14 +77,6 @@ const MobileWelcome = () => {
             <span>BOOK SERVICE</span>
           </button>
 
-          <button
-            type="button"
-            className="wp-nav-btn wp-nav-btn--dark"
-            onClick={() => handleGo('/engineer-login')}
-          >
-            <FaUserTie />
-            <span>ENGINEER LOGIN</span>
-          </button>
         </nav>
 
         <label className="wp-remember">

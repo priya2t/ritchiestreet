@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiCheck, FiArrowRight, FiTool, FiAward, FiClock, FiMapPin } from 'react-icons/fi';
+import { FiCheck, FiTool, FiAward, FiClock, FiMapPin } from 'react-icons/fi';
 import Layout from '../api/Layout';
 import { submitServiceBooking } from '../api/ServiceNetwork';
 import { SERVICE_TYPES } from '../constants/serviceTypes';
@@ -19,7 +19,7 @@ const initialForm = {
 
 const serviceTypes = SERVICE_TYPES;
 
-const BookService = ({ mobileApp = false }) => {
+const BookService = ({ mobileApp = true }) => {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -204,11 +204,8 @@ const BookService = ({ mobileApp = false }) => {
                   </li>
                 ))}
               </ul>
-              <h2>Are you a service engineer?</h2>
+              <h2>Need help?</h2>
               <div className="sn-booking-info-links">
-                <Link to="/service-engineer-registration" className="sn-booking-link-primary">
-                  Service Engineer Registration <FiArrowRight size={16} />
-                </Link>
                 <Link to="/contact" className="sn-booking-link-secondary">
                   Contact Us
                 </Link>

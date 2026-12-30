@@ -1698,9 +1698,11 @@ body {
     display: none;
   }
   
-  /* Prevent horizontal overflow */
+  /* Prevent horizontal overflow - clip avoids creating a scroll
+     container so the sticky header keeps working on small screens. */
   body {
     overflow-x: hidden;
+    overflow-x: clip;
   }
   
   .service-features-grid,

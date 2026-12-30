@@ -12,7 +12,7 @@ const MobileBottomNav = () => {
 
   const tabs = [
     { label: 'Home', path: '/shop', icon: '⌂' },
-    { label: 'Categories', path: '/ios-categories', icon: '▦' },
+    { label: 'Categories', path: '/categories', icon: '▦' },
     { label: 'Cart', path: '/cart', icon: '🛒' },
     { label: 'Account', path: '/my-account', icon: '♙' }
   ];
