@@ -2900,6 +2900,10 @@ html.rs-app-mode body {
   overflow-x: auto;
   padding: 4px 2px 8px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
 }
 
 .mobile-brand-strip::-webkit-scrollbar {

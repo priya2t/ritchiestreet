@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProducts } from '../api/woocommerce';
 import Layout from '../api/Layout';
@@ -60,6 +60,51 @@ const MobileHome = ({ onPriceCompare }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Trusted Brands auto-scroll: the strip natively scrolls (swipe works),
+  // and a rAF loop advances scrollLeft through two identical copies of
+  // the logo list for a seamless right-to-left marquee. Interaction
+  // (touch, mouse hover) pauses it; it resumes shortly after.
+  const brandStripRef = useRef(null);
+  const brandPausedRef = useRef(false);
+  const brandResumeTimer = useRef(null);
+
+  const pauseBrandScroll = () => {
+    brandPausedRef.current = true;
+  };
+
+  const resumeBrandScroll = () => {
+    clearTimeout(brandResumeTimer.current);
+    brandResumeTimer.current = setTimeout(() => {
+      brandPausedRef.current = false;
+    }, 1500);
+  };
+
+  useEffect(() => {
+    const el = brandStripRef.current;
+    if (!el) return undefined;
+
+    let rafId = 0;
+    const step = () => {
+      if (!brandPausedRef.current && el.children.length > brands.length) {
+        // Exact width of one logo copy = distance between the first
+        // logo of copy 1 and copy 2 (includes flex gaps, excludes padding).
+        const loopWidth =
+          el.children[brands.length].offsetLeft - el.children[0].offsetLeft;
+        if (loopWidth > 0) {
+          el.scrollLeft += 0.8;
+          if (el.scrollLeft >= loopWidth) el.scrollLeft -= loopWidth;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(brandResumeTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -182,9 +227,17 @@ const MobileHome = ({ onPriceCompare }) => {
           <div className="mobile-section-heading">
             <h2>Trusted Brands</h2>
           </div>
-          <div className="mobile-brand-strip">
-            {brands.map((brand) => (
-              <div className="mobile-brand-logo" key={brand.name}>
+          <div
+            className="mobile-brand-strip"
+            ref={brandStripRef}
+            onTouchStart={pauseBrandScroll}
+            onTouchEnd={resumeBrandScroll}
+            onTouchCancel={resumeBrandScroll}
+            onMouseEnter={pauseBrandScroll}
+            onMouseLeave={resumeBrandScroll}
+          >
+            {[...brands, ...brands].map((brand, index) => (
+              <div className="mobile-brand-logo" key={`${brand.name}-${index}`}>
                 <img src={brand.img} alt={brand.name} loading="lazy" />
               </div>
             ))}
