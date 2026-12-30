@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProducts } from '../api/woocommerce';
-import { getServicePaymentInfo } from '../api/ServiceNetwork';
 import Layout from '../api/Layout';
 import DesktopProductGrid from './DesktopProductGrid';
 import DesktopBannerCarousel from './DesktopBannerCarousel';
 import {
   FaArrowRight,
-  FaCheck,
   FaShippingFast,
   FaUndo,
   FaMoneyBillWave,
@@ -44,12 +42,6 @@ const brands = [
   { name: 'Zebronics', img: '/images/zebronics.webp' }
 ];
 
-const engineerBenefits = [
-  'Local Customer Enquiries',
-  'Choose Service Locations',
-  'Manage Your Dashboard'
-];
-
 const whyChooseData = [
   { icon: FaShippingFast, title: 'Free Shipping', desc: 'Fast & reliable delivery on all orders above Rs 1000.' },
   { icon: FaUndo, title: 'Easy Replacements', desc: 'Hassle-free replacements within 7 days.' },
@@ -70,7 +62,6 @@ const DesktopHome = ({ onPriceCompare }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [snPaymentInfo, setSnPaymentInfo] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -92,16 +83,11 @@ const DesktopHome = ({ onPriceCompare }) => {
     };
 
     loadProducts();
-    getServicePaymentInfo()
-      .then((data) => { if (data && data.success) setSnPaymentInfo(data); })
-      .catch(() => {});
 
     return () => {
       active = false;
     };
   }, []);
-
-  const subscriptionAmount = snPaymentInfo?.subscription_amount;
 
   return (
     <Layout
@@ -112,7 +98,7 @@ const DesktopHome = ({ onPriceCompare }) => {
 
         <DesktopBannerCarousel />
 
-        {/* Book a Service + Engineer Network - side by side on desktop */}
+        {/* Book a Service */}
         <section className="rsd-section rsd-services-row">
           <div className="rsd-service-card rsd-book-service">
             <div className="rsd-service-icon"><FaTools /></div>
@@ -123,36 +109,6 @@ const DesktopHome = ({ onPriceCompare }) => {
                 Laptop, Desktop, Printer, CCTV and Networking services.
               </p>
               <Link to="/book-service" className="rsd-btn-primary">BOOK NOW</Link>
-            </div>
-          </div>
-
-          <div className="rsd-service-card rsd-engineer-service">
-            <div className="rsd-service-icon">
-              <img src="/images/engineer.png" alt="Service engineer" />
-            </div>
-            <div className="rsd-service-content">
-              <h2>Engineer Login</h2>
-              <p className="rsd-eng-heading">ARE YOU A SERVICE ENGINEER?</p>
-              <p>
-                Turn your technical skills into business opportunities — join the
-                RitchieStreet Service Network and connect with local customers.
-              </p>
-              <ul className="rsd-eng-benefits">
-                {engineerBenefits.map((benefit) => (
-                  <li key={benefit}>
-                    <FaCheck /> {benefit}
-                  </li>
-                ))}
-              </ul>
-              {subscriptionAmount != null && (
-                <p className="rsd-eng-fee">
-                  Monthly membership <strong>₹{Number(subscriptionAmount).toLocaleString('en-IN')}/month</strong>
-                </p>
-              )}
-              <div className="rsd-engineer-actions">
-                <Link to="/engineer-login" className="rsd-btn-primary">ENGINEER LOGIN</Link>
-                <Link to="/service-engineer-registration" className="rsd-btn-outline">REGISTER NOW</Link>
-              </div>
             </div>
           </div>
         </section>

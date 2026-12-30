@@ -182,8 +182,14 @@
 
 .rsd-services-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 20px;
+}
+
+/* Book a Service is the only card now; keep it readable at full width
+   instead of stretching the inner content across a huge card. */
+.rsd-service-card {
+  max-width: 640px;
 }
 
 .rsd-service-card {

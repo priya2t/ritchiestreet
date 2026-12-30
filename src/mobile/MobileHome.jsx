@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProducts } from '../api/woocommerce';
-import { getServicePaymentInfo } from '../api/ServiceNetwork';
 import Layout from '../api/Layout';
 import MobileProductGrid from './MobileProductGrid';
 import MobileBannerCarousel from './MobileBannerCarousel';
 import {
   FaArrowRight,
-  FaCheck,
   FaShippingFast,
   FaUndo,
   FaMoneyBillWave,
@@ -44,12 +42,6 @@ const brands = [
   { name: 'Zebronics', img: '/images/zebronics.webp' }
 ];
 
-const engineerBenefits = [
-  'Local Customer Enquiries',
-  'Choose Service Locations',
-  'Manage Your Dashboard'
-];
-
 const whyChooseData = [
   { icon: FaShippingFast, title: 'Free Shipping', desc: 'Fast & reliable delivery on all orders above Rs 1000.' },
   { icon: FaUndo, title: 'Easy Replacements', desc: 'Hassle-free replacements within 7 days.' },
@@ -68,7 +60,6 @@ const MobileHome = ({ onPriceCompare }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [snPaymentInfo, setSnPaymentInfo] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -90,16 +81,11 @@ const MobileHome = ({ onPriceCompare }) => {
     };
 
     loadProducts();
-    getServicePaymentInfo()
-      .then((data) => { if (data && data.success) setSnPaymentInfo(data); })
-      .catch(() => {});
 
     return () => {
       active = false;
     };
   }, []);
-
-  const subscriptionAmount = snPaymentInfo?.subscription_amount;
 
   return (
     <Layout
@@ -111,7 +97,7 @@ const MobileHome = ({ onPriceCompare }) => {
         {/* Banner Carousel (4 banners, one at a time) */}
         <MobileBannerCarousel />
 
-        {/* Book a Service + Engineer Network cards (ported from desktop home) */}
+        {/* Book a Service */}
         <section className="mobile-home-section mobile-home-services">
           <div className="mobile-service-card mobile-book-service">
             <div className="mobile-service-icon">
@@ -124,36 +110,6 @@ const MobileHome = ({ onPriceCompare }) => {
                 Laptop, Desktop, Printer, CCTV and Networking services.
               </p>
               <Link to="/book-service">BOOK NOW</Link>
-            </div>
-          </div>
-
-          <div className="mobile-service-card mobile-engineer-service">
-            <div className="mobile-service-icon">
-              <img src="/images/engineer.png" alt="Service engineer" />
-            </div>
-            <div className="mobile-service-content">
-              <h2>Engineer Login</h2>
-              <p className="mobile-eng-heading">ARE YOU A SERVICE ENGINEER?</p>
-              <p>
-                Turn your technical skills into business opportunities — join the
-                RitchieStreet Service Network and connect with local customers.
-              </p>
-              <ul className="mobile-eng-benefits">
-                {engineerBenefits.map((benefit) => (
-                  <li key={benefit}>
-                    <FaCheck /> {benefit}
-                  </li>
-                ))}
-              </ul>
-              {subscriptionAmount != null && (
-                <p className="mobile-eng-fee">
-                  Monthly membership <strong>₹{Number(subscriptionAmount).toLocaleString('en-IN')}/month</strong>
-                </p>
-              )}
-              <div className="mobile-engineer-actions">
-                <Link to="/engineer-login">ENGINEER LOGIN</Link>
-                <Link to="/service-engineer-registration">REGISTER NOW</Link>
-              </div>
             </div>
           </div>
         </section>

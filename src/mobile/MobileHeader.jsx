@@ -337,8 +337,6 @@ const MobileHeader = () => {
           <Link to="/services" onClick={closeMenu}>Services</Link>
           <Link to="/book-service" onClick={closeMenu}>Book a Service</Link>
           <Link to="/contact" onClick={closeMenu}>Contact Us</Link>
-          <Link to="/engineer-login" onClick={closeMenu}>Engineer Login</Link>
-          <Link to="/service-engineer-registration" onClick={closeMenu}>Engineer Sign Up</Link>
 
         </div>
       )}
