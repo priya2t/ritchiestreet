@@ -64,14 +64,14 @@ const CategoryProducts = ({ onPriceCompare }) => {
       }
 
       try {
-        let categories = await getCategories({ slug, per_page: 1 });
+        let categories = await getCategories({ slug, per_page: 1, hide_empty: false });
         let matchedCategory = categories.find((cat) => cat.slug === slug);
 
         if (!matchedCategory) {
           if (isListCacheValid()) {
             categories = allCategoriesCache.data;
           } else {
-            categories = await getCategories({ per_page: 100 });
+            categories = await getCategories({ per_page: 100, hide_empty: false });
             allCategoriesCache.data = categories;
             allCategoriesCache.timestamp = Date.now();
           }
