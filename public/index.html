@@ -29,11 +29,169 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <link rel="preload" as="image" href="%PUBLIC_URL%/images/slider.webp" fetchpriority="high" />
+    <style>
+      /* Branded launch splash - app clients only (Android TWA / WebAPK /
+         Capacitor). Rendered before the React bundle so it covers the
+         native Android splash seamlessly; React fades it out after the
+         first routed page has painted. */
+      #rs-splash {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      #rs-splash.rs-splash--app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      #rs-splash.rs-splash--out {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .rs-splash__inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 420px;
+        padding: calc(env(safe-area-inset-top, 0px) + 32px) 24px
+          calc(env(safe-area-inset-bottom, 0px) + 12px);
+        box-sizing: border-box;
+      }
+      .rs-splash__bag {
+        position: relative;
+        width: min(56vw, 210px);
+        margin-bottom: clamp(18px, 4vh, 30px);
+      }
+      .rs-splash__bag svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .rs-splash__bag-logo {
+        position: absolute;
+        left: 50%;
+        top: 62.6%;
+        transform: translate(-50%, -50%);
+        width: 28%;
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+      }
+      .rs-splash__company {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .rs-splash__company::before,
+      .rs-splash__company::after {
+        content: '';
+        position: absolute;
+        top: 58%;
+        width: 26px;
+        height: 2px;
+        border-radius: 2px;
+        background: #ff8a3d;
+      }
+      .rs-splash__company::before { right: calc(50% + 78px); }
+      .rs-splash__company::after { left: calc(50% + 78px); }
+      .rs-splash__company-small {
+        font-size: clamp(13px, 3.4vw, 15px);
+        font-weight: 500;
+        color: #245da8;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+      }
+      .rs-splash__company-name {
+        font-size: clamp(15px, 4vw, 19px);
+        font-weight: 800;
+        color: #1e3a8a;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        white-space: nowrap;
+      }
+      .rs-splash__waves {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: clamp(90px, 20vh, 160px);
+        z-index: 1;
+        pointer-events: none;
+      }
+      @media (max-width: 360px) {
+        .rs-splash__company-name { letter-spacing: 1.6px; }
+        .rs-splash__company::before,
+        .rs-splash__company::after { width: 18px; }
+      }
+    </style>
     <title>Ritchiestreet</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+
+    <!-- Branded launch splash (installed app clients only) -->
+    <div id="rs-splash" aria-hidden="true">
+      <div class="rs-splash__inner">
+        <div class="rs-splash__bag">
+          <svg viewBox="0 0 200 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="rsBagGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff9a4d" />
+                <stop offset="0.55" stop-color="#f97316" />
+                <stop offset="1" stop-color="#e85d04" />
+              </linearGradient>
+            </defs>
+            <!-- handle -->
+            <path d="M64 66 C64 34 136 34 136 66" stroke="#f15b29" stroke-width="10" stroke-linecap="round" />
+            <!-- body -->
+            <rect x="40" y="62" width="120" height="102" rx="18" fill="url(#rsBagGrad)" />
+            <!-- top rim shade -->
+            <rect x="40" y="62" width="120" height="16" rx="8" fill="#e85d04" opacity="0.55" />
+            <!-- front panel (logo sits on this via .rs-splash__bag-logo) -->
+            <rect x="57" y="90" width="86" height="58" rx="10" fill="#ffffff" />
+          </svg>
+          <img class="rs-splash__bag-logo" src="%PUBLIC_URL%/images/logo512.png" alt="" />
+        </div>
+        <div class="rs-splash__company">
+          <span class="rs-splash__company-small">A Product of</span>
+          <span class="rs-splash__company-name">MAK TECHNOLOGY INDIA</span>
+        </div>
+      </div>
+      <svg class="rs-splash__waves" viewBox="0 0 400 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 70 C60 30 140 30 200 70 C260 110 340 110 400 70 L400 160 L0 160 Z" fill="#ffe3cc" />
+        <path d="M0 100 C70 60 150 60 210 100 C270 140 350 140 400 100 L400 160 L0 160 Z" fill="#ffb37a" opacity="0.85" />
+        <path d="M0 128 C80 96 170 96 230 128 C290 160 360 160 400 128 L400 160 L0 160 Z" fill="#f15b29" opacity="0.9" />
+      </svg>
+    </div>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var isApp =
+            params.get('rsapp') === '1' ||
+            params.get('iosPreview') === '1' ||
+            (document.referrer || '').indexOf(
+              'android-app://com.maktechnologyindia.ritchiestreet'
+            ) === 0;
+          if (isApp) {
+            var el = document.getElementById('rs-splash');
+            el.classList.add('rs-splash--app');
+            window.__rsSplashTs = Date.now();
+          }
+        } catch (e) {}
+      })();
+    </script>
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

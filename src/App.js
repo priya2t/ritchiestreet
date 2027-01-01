@@ -94,6 +94,28 @@ function App() {
   }, []);
   const useDesktopShell = !isAppClient && isWideViewport;
 
+  // Branded launch splash (public/index.html): shown only to installed-app
+  // clients before the React bundle loads. Fade it out once the routed page
+  // has painted, enforcing a short minimum brand-visible time. The splash
+  // node only exists for app clients, so website visitors are unaffected.
+  useEffect(() => {
+    const splash = document.getElementById('rs-splash');
+    if (!splash || !splash.classList.contains('rs-splash--app')) return;
+    const MIN_VISIBLE_MS = 1100;
+    const elapsed = Date.now() - (window.__rsSplashTs || Date.now());
+    const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          splash.classList.add('rs-splash--out');
+          const remove = () => splash.isConnected && splash.remove();
+          splash.addEventListener('transitionend', remove, { once: true });
+          setTimeout(remove, 600); // fallback if transitionend never fires
+        }, wait);
+      })
+    );
+  }, []);
+
   // Unified shell document class: lets mobile-app.css relax the global
   // html/body overflow-x rule (which breaks position:sticky) for every
   // client - website, mobile browser and Android TWA alike.
